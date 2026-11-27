@@ -83,9 +83,27 @@ class TractivePlusApi:
         """Identifiant du compte Tractive."""
         return str((await self.authenticate())["user_id"])
 
+    @staticmethod
+    def _build_url(base: URL, uri: str) -> URL:
+        """Construit l'URL d'un endpoint en restant sur l'hote Tractive.
+
+        Un chemin absolu (``https://autre-site/...``, ``//hote/...``) ou
+        contenant ``..`` ferait partir le jeton Bearer vers un autre serveur :
+        on le refuse.
+        """
+        rel = URL(uri.strip())
+        if rel.is_absolute() or rel.scheme or uri.lstrip().startswith("/"):
+            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+        if ".." in rel.path.split("/"):
+            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+        url = base.join(rel)
+        if url.host != base.host or not url.path.startswith(base.path):
+            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+        return url
+
     async def request(self, uri: str, aps: bool = False) -> Any:
         """Requete GET authentifiee sur l'API Tractive."""
-        base = APS_API_URL if aps else API_URL
+        url = self._build_url(APS_API_URL if aps else API_URL, uri)
         for attempt in range(MAX_RETRIES + 1):
             creds = await self.authenticate()
             headers = {
@@ -95,7 +113,7 @@ class TractivePlusApi:
             }
             try:
                 async with self._session.get(
-                    base.join(URL(uri)), headers=headers, timeout=TIMEOUT
+                    url, headers=headers, timeout=TIMEOUT
                 ) as resp:
                     if resp.status == HTTPStatus.UNAUTHORIZED:
                         # Jeton expire cote serveur : on en redemande un une fois.

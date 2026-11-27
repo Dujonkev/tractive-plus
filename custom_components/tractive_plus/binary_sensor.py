@@ -7,16 +7,17 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import TractivePlusConfigEntry
 from .coordinator import TractivePlusCoordinator
+from .entity import TractivePlusEntity, async_add_new_objects
 
 PARALLEL_UPDATES = 0
 
@@ -70,29 +71,21 @@ async def async_setup_entry(
 ) -> None:
     """Ajoute les binary sensors Tractive Plus."""
     coordinator = entry.runtime_data
-    entities: list[BinarySensorEntity] = []
-    known_geofences: set[tuple[str, str]] = set()
 
-    for tracker_id, tdata in coordinator.data["trackers"].items():
-        entities.extend(
-            TractivePlusBinarySensor(coordinator, "trackers", tracker_id, desc)
-            for desc in TRACKER_BINARY
-        )
-        for gid, gdata in (tdata.get("geofences") or {}).items():
-            entities.append(
-                TractiveGeofenceBinarySensor(coordinator, tracker_id, gid, gdata)
-            )
-            known_geofences.add((tracker_id, gid))
-    for pet_id in coordinator.data["pets"]:
-        entities.extend(
-            TractivePlusBinarySensor(coordinator, "pets", pet_id, desc)
-            for desc in PET_BINARY
-        )
-    async_add_entities(entities)
+    def _build(kind: str, obj_id: str) -> list[BinarySensorEntity]:
+        descriptions = TRACKER_BINARY if kind == "trackers" else PET_BINARY
+        return [
+            TractivePlusBinarySensor(coordinator, kind, obj_id, desc)
+            for desc in descriptions
+        ]
+
+    async_add_new_objects(entry, coordinator, async_add_entities, _build)
+
+    known_geofences: set[tuple[str, str]] = set()
 
     @callback
     def _add_new_geofences() -> None:
-        """Cree les entites des clotures decouvertes apres la configuration initiale."""
+        """Cree les entites des clotures, y compris celles ajoutees plus tard."""
         new_entities: list[BinarySensorEntity] = []
         for tracker_id, tdata in (coordinator.data or {}).get("trackers", {}).items():
             for gid, gdata in (tdata.get("geofences") or {}).items():
@@ -106,15 +99,13 @@ async def async_setup_entry(
         if new_entities:
             async_add_entities(new_entities)
 
+    _add_new_geofences()
     entry.async_on_unload(coordinator.async_add_listener(_add_new_geofences))
 
 
-class TractivePlusBinarySensor(
-    CoordinatorEntity[TractivePlusCoordinator], BinarySensorEntity
-):
+class TractivePlusBinarySensor(TractivePlusEntity, BinarySensorEntity):
     """Binary sensor Tractive Plus."""
 
-    _attr_has_entity_name = True
     entity_description: TPBinaryDescription
 
     def __init__(
@@ -125,35 +116,26 @@ class TractivePlusBinarySensor(
         description: TPBinaryDescription,
     ) -> None:
         """Initialise le binary sensor."""
-        super().__init__(coordinator)
-        self._kind = kind
-        self._obj_id = obj_id
+        super().__init__(coordinator, kind, obj_id)
         self.entity_description = description
         self._attr_unique_id = "%s_plus_%s" % (obj_id, description.key)
-        tracker_id = (
-            obj_id if kind == "trackers" else coordinator.pet_tracker_id(obj_id)
-        )
-        if tracker_id:
-            self._attr_device_info = coordinator.device_info(tracker_id)
 
     @property
     def is_on(self) -> bool | None:
         """Etat du binary sensor."""
-        obj = self.coordinator.data.get(self._kind, {}).get(self._obj_id, {})
         try:
-            value = self.entity_description.value_fn(obj)
+            value = self.entity_description.value_fn(self._obj)
         except (KeyError, TypeError, ValueError):
             return None
         return None if value is None else bool(value)
 
 
-class TractiveGeofenceBinarySensor(
-    CoordinatorEntity[TractivePlusCoordinator], BinarySensorEntity
-):
+class TractiveGeofenceBinarySensor(TractivePlusEntity, BinarySensorEntity):
     """Presence dans une cloture virtuelle Tractive."""
 
-    _attr_has_entity_name = True
+    _attr_translation_key = "geofence"
     _attr_icon = "mdi:map-marker-radius"
+    _attr_device_class = BinarySensorDeviceClass.PRESENCE
 
     def __init__(
         self,
@@ -163,17 +145,21 @@ class TractiveGeofenceBinarySensor(
         geofence: dict[str, Any],
     ) -> None:
         """Initialise le capteur de cloture."""
-        super().__init__(coordinator)
+        super().__init__(coordinator, "trackers", tracker_id)
         self._tracker_id = tracker_id
         self._geofence_id = geofence_id
         name = (geofence.get("name") or geofence_id).strip()
-        self._attr_name = "Zone %s" % name
+        self._attr_translation_placeholders = {"name": name}
         self._attr_unique_id = "%s_plus_geofence_%s" % (tracker_id, geofence_id)
-        self._attr_device_info = coordinator.device_info(tracker_id)
 
     @property
     def _geofence(self) -> dict[str, Any]:
         return self.coordinator.geofences(self._tracker_id).get(self._geofence_id, {})
+
+    @property
+    def available(self) -> bool:
+        """Indisponible si la cloture a ete supprimee."""
+        return super().available and bool(self._geofence)
 
     @property
     def is_on(self) -> bool | None:

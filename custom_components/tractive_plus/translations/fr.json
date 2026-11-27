@@ -149,6 +149,9 @@
       },
       "separation_phase": {
         "name": "Phase de séparation"
+      },
+      "geofence": {
+        "name": "Zone {name}"
       }
     }
   },

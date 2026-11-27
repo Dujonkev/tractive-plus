@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD, Platform
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
@@ -83,6 +83,17 @@ async def async_setup_entry(
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: TractivePlusConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Autorise la suppression d'un appareil dont le tracker a disparu du compte."""
+    coordinator = entry.runtime_data
+    return not any(
+        identifier[0] == DOMAIN and identifier[1] in coordinator.tracker_ids()
+        for identifier in device.identifiers
+    )
 
 
 async def async_unload_entry(

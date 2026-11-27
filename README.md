@@ -41,9 +41,31 @@ objectifs quotidiens de distance et de points.
 **Capteurs binaires (4)** : présence dans une zone d'économie d'énergie, assurance
 active, abonnement reconductible, phase de séparation.
 
+**Clôtures virtuelles** : un capteur de présence par clôture (« Zone Jardin »…),
+ajouté automatiquement quand vous en créez une nouvelle dans l'appli Tractive.
+
+**Diagnostics** : *Paramètres → Appareils et services → Tractive Plus → ⋮ →
+Télécharger les diagnostics* produit un fichier à joindre aux tickets ; l'e-mail,
+le mot de passe, les positions GPS et les noms y sont masqués.
+
 **Service `tractive_plus.probe`** (réservé aux administrateurs) : interroge un
 endpoint de l'API Tractive et renvoie la réponse JSON, pratique pour explorer de
 nouvelles données.
+
+## Nouveautés 0.4.0
+
+- Rafraîchissement plus rapide : les appels à l'API Tractive partent en parallèle
+  (4 au maximum à la fois) au lieu d'un par un.
+- Un nouvel animal ajouté au compte apparaît sans recharger l'intégration ; les
+  entités d'un tracker retiré passent « indisponible » et son appareil peut être
+  supprimé depuis Home Assistant.
+- Diagnostics téléchargeables avec données personnelles masquées.
+- Clôtures virtuelles : classe « présence » (Présent / Absent) et nom traduisible.
+- Sécurité : le service `probe` refuse les chemins qui sortiraient de l'API
+  Tractive (le jeton de connexion ne peut plus partir vers un autre site).
+- Corrections : « Sommeil total » vaut « inconnu » au lieu de 0 sans données ;
+  le cap s'affiche en « ° » ; l'abonnement rattaché au tracker est préféré.
+- Tests automatiques (pytest) exécutés par la CI GitHub.
 
 ## Prérequis
 
