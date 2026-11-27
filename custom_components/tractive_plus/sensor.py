@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    DEGREE,
     PERCENTAGE,
     EntityCategory,
     UnitOfLength,
@@ -22,11 +23,11 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import TractivePlusConfigEntry
 from .coordinator import TractivePlusCoordinator
+from .entity import TractivePlusEntity, async_add_new_objects
 
 PARALLEL_UPDATES = 0
 
@@ -56,6 +57,20 @@ def _ov(d: dict[str, Any], *path: str) -> Any:
             return None
         cur = cur.get(key)
     return cur
+
+
+def _hour_value(distribution: Any) -> Any:
+    """Minutes d'activite de l'heure locale en cours."""
+    if not isinstance(distribution, list):
+        return None
+    hour = dt_util.now().hour
+    return distribution[hour] if hour < len(distribution) else None
+
+
+def _sum_or_none(*values: Any) -> Any:
+    """Somme des valeurs connues ; None si aucune n'est renseignee."""
+    known = [v for v in values if isinstance(v, (int, float))]
+    return sum(known) if known else None
 
 
 def _settings(d: dict[str, Any]) -> dict[str, Any]:
@@ -120,7 +135,7 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
     TPSensorDescription(
         key="course",
         translation_key="course",
-        native_unit_of_measurement="deg",
+        native_unit_of_measurement=DEGREE,
         icon="mdi:compass",
         value_fn=lambda d: d["pos"].get("course"),
     ),
@@ -301,8 +316,9 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:sleep",
-        value_fn=lambda d: (_ov(d, "sleep", "minutesDaySleep") or 0)
-        + (_ov(d, "sleep", "minutesNightSleep") or 0),
+        value_fn=lambda d: _sum_or_none(
+            _ov(d, "sleep", "minutesDaySleep"), _ov(d, "sleep", "minutesNightSleep")
+        ),
     ),
     TPSensorDescription(
         key="activity_current_hour",
@@ -310,9 +326,7 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfTime.MINUTES,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:chart-timeline-variant",
-        value_fn=lambda d: (_ov(d, "activity", "hourlyDistribution") or [None] * 24)[
-            dt_util.now().hour
-        ],
+        value_fn=lambda d: _hour_value(_ov(d, "activity", "hourlyDistribution")),
         attrs_fn=lambda d: {
             "hourly_distribution": _ov(d, "activity", "hourlyDistribution")
         },
@@ -346,26 +360,21 @@ async def async_setup_entry(
     entry: TractivePlusConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Ajoute les capteurs Tractive Plus."""
+    """Ajoute les capteurs Tractive Plus (y compris pour un nouvel animal)."""
     coordinator = entry.runtime_data
-    entities: list[TractivePlusSensor] = []
-    for tracker_id in coordinator.data["trackers"]:
-        entities.extend(
-            TractivePlusSensor(coordinator, "trackers", tracker_id, desc)
-            for desc in TRACKER_SENSORS
-        )
-    for pet_id in coordinator.data["pets"]:
-        entities.extend(
-            TractivePlusSensor(coordinator, "pets", pet_id, desc)
-            for desc in PET_SENSORS
-        )
-    async_add_entities(entities)
+
+    def _build(kind: str, obj_id: str) -> list[TractivePlusSensor]:
+        descriptions = TRACKER_SENSORS if kind == "trackers" else PET_SENSORS
+        return [
+            TractivePlusSensor(coordinator, kind, obj_id, desc) for desc in descriptions
+        ]
+
+    async_add_new_objects(entry, coordinator, async_add_entities, _build)
 
 
-class TractivePlusSensor(CoordinatorEntity[TractivePlusCoordinator], SensorEntity):
+class TractivePlusSensor(TractivePlusEntity, SensorEntity):
     """Capteur Tractive Plus."""
 
-    _attr_has_entity_name = True
     entity_description: TPSensorDescription
 
     def __init__(
@@ -376,20 +385,9 @@ class TractivePlusSensor(CoordinatorEntity[TractivePlusCoordinator], SensorEntit
         description: TPSensorDescription,
     ) -> None:
         """Initialise le capteur."""
-        super().__init__(coordinator)
-        self._kind = kind
-        self._obj_id = obj_id
+        super().__init__(coordinator, kind, obj_id)
         self.entity_description = description
         self._attr_unique_id = "%s_plus_%s" % (obj_id, description.key)
-        tracker_id = (
-            obj_id if kind == "trackers" else coordinator.pet_tracker_id(obj_id)
-        )
-        if tracker_id:
-            self._attr_device_info = coordinator.device_info(tracker_id)
-
-    @property
-    def _obj(self) -> dict[str, Any]:
-        return self.coordinator.data.get(self._kind, {}).get(self._obj_id, {})
 
     @property
     def native_value(self) -> Any:
