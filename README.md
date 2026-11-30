@@ -53,6 +53,13 @@ le mot de passe, les positions GPS et les noms y sont masqués.
 endpoint de l'API Tractive et renvoie la réponse JSON, pratique pour explorer de
 nouvelles données.
 
+## Nouveautés 0.5.0
+
+- **Reconfigurer** : changez l'e-mail ou le mot de passe Tractive sans supprimer
+  l'intégration (Paramètres → Appareils et services → Tractive Plus → ⋮ → Reconfigurer).
+- Tests complets du client API (jeton, erreurs 401/429, coupures réseau).
+- Linter ruff et Dependabot dans la CI, releases GitHub automatiques.
+
 ## Nouveautés 0.4.0
 
 - Rafraîchissement plus rapide : les appels à l'API Tractive partent en parallèle
