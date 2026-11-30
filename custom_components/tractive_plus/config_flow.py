@@ -96,3 +96,29 @@ class TractivePlusConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
             errors=errors,
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Modifie l'e-mail ou le mot de passe sans supprimer l'integration."""
+        errors: dict[str, str] = {}
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            user_id = await self._validate(
+                user_input[CONF_EMAIL], user_input[CONF_PASSWORD], errors
+            )
+            if user_id:
+                if entry.unique_id not in (None, DOMAIN, user_id):
+                    return self.async_abort(reason="unique_id_mismatch")
+                return self.async_update_reload_and_abort(
+                    entry,
+                    unique_id=user_id,
+                    title=user_input[CONF_EMAIL],
+                    data=user_input,
+                )
+        suggested = user_input or {CONF_EMAIL: entry.data.get(CONF_EMAIL, "")}
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
+            errors=errors,
+        )

@@ -75,9 +75,9 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _fetch_trackables(self, user_id: str) -> list[dict[str, Any]]:
         """Animaux du compte ayant un tracker associe."""
-        objects = await self.request("user/%s/trackable_objects" % user_id)
+        objects = await self.request(f"user/{user_id}/trackable_objects")
         pets = await self._gather(
-            self._safe("trackable_object/%s" % oid) for oid in self._ids(objects)
+            self._safe(f"trackable_object/{oid}") for oid in self._ids(objects)
         )
         return [
             {"pet": pet, "tracker_id": pet["device_id"]}
@@ -87,9 +87,9 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _fetch_subscriptions(self, user_id: str) -> list[dict[str, Any]]:
         """Abonnements du compte (une seule fois par cycle lent)."""
-        subs = await self._safe("user/%s/subscriptions" % user_id)
+        subs = await self._safe(f"user/{user_id}/subscriptions")
         details = await self._gather(
-            self._safe("subscription/%s" % sid) for sid in self._ids(subs)
+            self._safe(f"subscription/{sid}") for sid in self._ids(subs)
         )
         return [d for d in details if isinstance(d, dict)]
 
@@ -110,22 +110,22 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Donnees peu changeantes : details, abonnement, zones."""
         details, geofences, zones = await self._gather(
             (
-                self._safe("tracker/%s" % tracker_id),
-                self._safe("tracker/%s/geofences" % tracker_id),
-                self._safe("tracker/%s/power_saving_zones" % tracker_id),
+                self._safe(f"tracker/{tracker_id}"),
+                self._safe(f"tracker/{tracker_id}/geofences"),
+                self._safe(f"tracker/{tracker_id}/power_saving_zones"),
             )
         )
-        self._cache["details_%s" % tracker_id] = details
-        self._cache["sub_%s" % tracker_id] = self._subscription_for(
+        self._cache[f"details_{tracker_id}"] = details
+        self._cache[f"sub_{tracker_id}"] = self._subscription_for(
             subscriptions, tracker_id
         )
-        self._cache["gf_ids_%s" % tracker_id] = self._ids(geofences)
+        self._cache[f"gf_ids_{tracker_id}"] = self._ids(geofences)
 
         zone_ids = self._ids(zones)
         zone_details = await self._gather(
-            self._safe("power_saving_zone/%s" % zid) for zid in zone_ids
+            self._safe(f"power_saving_zone/{zid}") for zid in zone_ids
         )
-        self._cache["psz_%s" % tracker_id] = {
+        self._cache[f"psz_{tracker_id}"] = {
             zid: detail
             for zid, detail in zip(zone_ids, zone_details, strict=True)
             if detail
@@ -147,16 +147,16 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         pet = item["pet"]
         pet_id = pet["_id"]
 
-        if refresh_slow or "details_%s" % tracker_id not in self._cache:
+        if refresh_slow or f"details_{tracker_id}" not in self._cache:
             await self._slow_tracker_data(tracker_id, subscriptions)
 
-        gf_ids = self._cache.get("gf_ids_%s" % tracker_id, [])
+        gf_ids = self._cache.get(f"gf_ids_{tracker_id}", [])
         hw, pos, overview, *gf_details = await self._gather(
             (
-                self._safe("device_hw_report/%s/" % tracker_id),
-                self._safe("device_pos_report/%s" % tracker_id),
-                self._safe("pet/%s/health/overview" % pet_id, aps=True),
-                *(self._safe("geofence/%s" % gid) for gid in gf_ids),
+                self._safe(f"device_hw_report/{tracker_id}/"),
+                self._safe(f"device_pos_report/{tracker_id}"),
+                self._safe(f"pet/{pet_id}/health/overview", aps=True),
+                *(self._safe(f"geofence/{gid}") for gid in gf_ids),
             )
         )
         geofences = {
@@ -170,10 +170,10 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         tracker = {
             "hw": hw if isinstance(hw, dict) else {},
             "pos": pos if isinstance(pos, dict) else {},
-            "details": self._cache.get("details_%s" % tracker_id) or {},
-            "subscription": self._cache.get("sub_%s" % tracker_id) or {},
+            "details": self._cache.get(f"details_{tracker_id}") or {},
+            "subscription": self._cache.get(f"sub_{tracker_id}") or {},
             "geofences": geofences,
-            "psz": self._cache.get("psz_%s" % tracker_id) or {},
+            "psz": self._cache.get(f"psz_{tracker_id}") or {},
             "pet_id": pet_id,
             "pet_name": (pet.get("details") or {}).get("name"),
         }
@@ -194,7 +194,7 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._trackables = await self._fetch_trackables(user_id)
 
         need_slow = slow or any(
-            "details_%s" % t["tracker_id"] not in self._cache for t in self._trackables
+            f"details_{t['tracker_id']}" not in self._cache for t in self._trackables
         )
         subscriptions = await self._fetch_subscriptions(user_id) if need_slow else []
 
@@ -215,7 +215,7 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         details = tracker.get("details") or {}
         return DeviceInfo(
             identifiers={(DOMAIN, tracker_id)},
-            name=tracker.get("pet_name") or "Tracker %s" % tracker_id,
+            name=tracker.get("pet_name") or f"Tracker {tracker_id}",
             manufacturer="Tractive",
             model=details.get("model_number") or details.get("hw_edition"),
             sw_version=details.get("fw_version"),

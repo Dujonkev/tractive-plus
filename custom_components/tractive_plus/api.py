@@ -93,12 +93,12 @@ class TractivePlusApi:
         """
         rel = URL(uri.strip())
         if rel.is_absolute() or rel.scheme or uri.lstrip().startswith("/"):
-            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+            raise TractivePlusError(f"Chemin d'endpoint invalide : {uri}")
         if ".." in rel.path.split("/"):
-            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+            raise TractivePlusError(f"Chemin d'endpoint invalide : {uri}")
         url = base.join(rel)
         if url.host != base.host or not url.path.startswith(base.path):
-            raise TractivePlusError("Chemin d'endpoint invalide : %s" % uri)
+            raise TractivePlusError(f"Chemin d'endpoint invalide : {uri}")
         return url
 
     async def request(self, uri: str, aps: bool = False) -> Any:

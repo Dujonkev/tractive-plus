@@ -71,3 +71,41 @@ async def test_reauth_wrong_account(hass: HomeAssistant) -> None:
         result = await hass.config_entries.flow.async_configure(result["flow_id"], INPUT)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "unique_id_mismatch"
+
+
+async def test_reconfigure(hass: HomeAssistant) -> None:
+    """La reconfiguration met à jour les identifiants du même compte."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="user123", data=INPUT)
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    new_input = {"email": "kevin+new@example.com", "password": "nouveau"}
+    with patch(USER_ID_PATH, return_value="user123"), patch(SETUP_PATH, return_value=True):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], new_input)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data == new_input
+    assert entry.title == "kevin+new@example.com"
+
+
+async def test_reconfigure_wrong_account(hass: HomeAssistant) -> None:
+    """La reconfiguration refuse de basculer sur un autre compte Tractive."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="user123", data=INPUT)
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    with patch(USER_ID_PATH, return_value="other"):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], INPUT)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unique_id_mismatch"
+
+
+async def test_reconfigure_invalid_auth(hass: HomeAssistant) -> None:
+    """Mot de passe refusé : le formulaire est réaffiché avec l'erreur."""
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="user123", data=INPUT)
+    entry.add_to_hass(hass)
+    result = await entry.start_reconfigure_flow(hass)
+    with patch(USER_ID_PATH, side_effect=TractivePlusAuthError):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], INPUT)
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "invalid_auth"}

@@ -16,6 +16,14 @@
           "email": "E-mail",
           "password": "Mot de passe"
         }
+      },
+      "reconfigure": {
+        "title": "Tractive Plus",
+        "description": "Modifiez l'e-mail ou le mot de passe Tractive. Il doit s'agir du même compte Tractive.",
+        "data": {
+          "email": "E-mail",
+          "password": "Mot de passe"
+        }
       }
     },
     "error": {
@@ -26,7 +34,8 @@
     "abort": {
       "already_configured": "Ce compte Tractive est déjà configuré.",
       "reauth_successful": "Identifiants mis à jour.",
-      "unique_id_mismatch": "Ce n'est pas le compte Tractive configuré initialement."
+      "unique_id_mismatch": "Ce n'est pas le compte Tractive configuré initialement.",
+      "reconfigure_successful": "Configuration mise à jour."
     }
   },
   "entity": {
