@@ -118,7 +118,7 @@ class TractivePlusBinarySensor(TractivePlusEntity, BinarySensorEntity):
         """Initialise le binary sensor."""
         super().__init__(coordinator, kind, obj_id)
         self.entity_description = description
-        self._attr_unique_id = "%s_plus_%s" % (obj_id, description.key)
+        self._attr_unique_id = f"{obj_id}_plus_{description.key}"
 
     @property
     def is_on(self) -> bool | None:
@@ -150,7 +150,7 @@ class TractiveGeofenceBinarySensor(TractivePlusEntity, BinarySensorEntity):
         self._geofence_id = geofence_id
         name = (geofence.get("name") or geofence_id).strip()
         self._attr_translation_placeholders = {"name": name}
-        self._attr_unique_id = "%s_plus_geofence_%s" % (tracker_id, geofence_id)
+        self._attr_unique_id = f"{tracker_id}_plus_geofence_{geofence_id}"
 
     @property
     def _geofence(self) -> dict[str, Any]:

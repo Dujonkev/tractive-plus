@@ -387,7 +387,7 @@ class TractivePlusSensor(TractivePlusEntity, SensorEntity):
         """Initialise le capteur."""
         super().__init__(coordinator, kind, obj_id)
         self.entity_description = description
-        self._attr_unique_id = "%s_plus_%s" % (obj_id, description.key)
+        self._attr_unique_id = f"{obj_id}_plus_{description.key}"
 
     @property
     def native_value(self) -> Any:

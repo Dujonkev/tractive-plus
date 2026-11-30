@@ -7,7 +7,8 @@
 <p align="center">
   <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-custom-41BDF5.svg" alt="HACS custom"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT"></a>
-  <img src="https://img.shields.io/badge/Home%20Assistant-2024.12%2B-blue.svg" alt="Home Assistant 2024.12+">
+  <img src="https://img.shields.io/badge/Home%20Assistant-2025.2%2B-blue.svg" alt="Home Assistant 2025.2+">
+  <a href="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml/badge.svg" alt="Validate"></a>
 </p>
 
 ## Pourquoi cette intégration ?
@@ -92,7 +93,9 @@ l'intégration.
 
 Le flux de configuration demande l'e-mail et le mot de passe de votre compte
 Tractive. Si le mot de passe change, Home Assistant vous propose de le ressaisir
-(réauthentification). Chaque tracker apparaît comme un appareil **Tractive Plus**
+(réauthentification). Pour changer d'e-mail ou de mot de passe sans supprimer
+l'intégration : **Paramètres → Appareils et services → Tractive Plus → ⋮ →
+Reconfigurer** (le compte Tractive doit rester le même). Chaque tracker apparaît comme un appareil **Tractive Plus**
 portant le nom de l'animal. Les données sont rafraîchies toutes les 2 minutes (les
 endpoints lents, santé et abonnement, sont interrogés moins souvent).
 
@@ -1057,6 +1060,16 @@ Les issues et les pull requests sont bienvenues. Les entités reposent sur des
 `custom_components/tractive_plus/translations/` : ajouter une langue revient à
 déposer un fichier `<code_langue>.json` sur le modèle de `fr.json`.
 
+```bash
+pip install -r requirements_test.txt
+pytest          # tests
+ruff check .    # linter, aussi lancé par la CI
+```
+
+Pour publier une version : mettre à jour `version` dans `manifest.json`, puis
+pousser un tag `vX.Y.Z`. La release GitHub (avec ses notes) est créée
+automatiquement.
+
 ## Avertissement
 
 Projet personnel, non affilié à Tractive GmbH ni à Home Assistant. « Tractive » est
@@ -1064,3 +1077,18 @@ une marque de son propriétaire respectif ; ce dépôt utilise l'API non documen
 service, qui peut évoluer sans préavis.
 
 Sous licence MIT.
+
+## English
+
+**Tractive Plus** complements the official Tractive integration for Home Assistant.
+It signs in to your Tractive account with its own session (both integrations can run
+side by side) and adds around thirty extra entities per tracker and pet: tracker
+telemetry, hardware status, power-saving zones, subscription, health and activity
+data, plus a `probe` service to explore the API. All entities are translated into
+English and French.
+
+Install it through HACS (custom repository `https://github.com/Dujonkev/tractive-plus`,
+category *Integration*), restart Home Assistant, then add **Tractive Plus** from
+**Settings → Devices & services** and enter your Tractive email and password.
+Credentials can later be changed with **⋮ → Reconfigure**. Requires Home Assistant
+2025.2 or newer.

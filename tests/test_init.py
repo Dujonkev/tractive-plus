@@ -80,7 +80,7 @@ async def test_new_pet_and_removed_tracker(
         "device_id": "TRK2",
         "details": {"name": "Mia"},
     }
-    coordinator._cycle = 0  # force un cycle lent  # noqa: SLF001
+    coordinator._cycle = 0  # force un cycle lent
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
@@ -144,12 +144,12 @@ async def test_probe_service(
 def test_build_url_rejects(path: str) -> None:
     """Les chemins qui sortent de l'API Tractive sont refuses."""
     with pytest.raises(TractivePlusError):
-        TractivePlusApi._build_url(API_URL, path)  # noqa: SLF001
+        TractivePlusApi._build_url(API_URL, path)
 
 
 def test_build_url_ok() -> None:
     """Un chemin relatif reste sur graph.tractive.com/4/."""
-    url = TractivePlusApi._build_url(API_URL, "tracker/ABC?x=1")  # noqa: SLF001
+    url = TractivePlusApi._build_url(API_URL, "tracker/ABC?x=1")
     assert str(url) == "https://graph.tractive.com/4/tracker/ABC?x=1"
 
 
