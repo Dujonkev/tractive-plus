@@ -130,6 +130,80 @@ La réponse JSON est renvoyée uniquement dans la variable de réponse de l'acti
 elle n'est jamais écrite dans les journaux. L'action est réservée aux
 administrateurs.
 
+## 🎨 Carte prête à l'emploi
+
+Uniquement des cartes natives de Home Assistant : rien à installer. Tableau de bord →
+✏️ **Modifier** → **+ Ajouter une carte** → **Manuel**, puis colle le YAML ci-dessous
+(aussi dans [`examples/carte-dashboard.yaml`](examples/carte-dashboard.yaml)).
+
+<details>
+<summary>Afficher le YAML de la carte</summary>
+
+```yaml
+# Carte « Tractive Plus » prête à l'emploi (cartes natives de Home Assistant uniquement).
+# Remplace « mon_chien » par le nom de ton animal et « tracker_xxxxxxxx » par celui
+# de ton tracker (tels qu'ils apparaissent dans les entités).
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Mon chien
+    icon: mdi:dog-side
+    badges:
+      - type: entity
+        entity: sensor.animaux_tracker_xxxxxxxx_etat_de_la_batterie
+        show_state: true
+      - type: entity
+        entity: binary_sensor.animaux_tracker_xxxxxxxx_dans_la_zone_d_economie_d_energie
+        show_state: true
+  - type: gauge
+    entity: sensor.animaux_mon_chien_progression_de_l_objectif
+    name: Objectif d'activité du jour
+    min: 0
+    max: 100
+    severity:
+      red: 0
+      yellow: 50
+      green: 90
+  - type: glance
+    columns: 3
+    entities:
+      - entity: sensor.animaux_mon_chien_sommeil_total
+        name: Sommeil
+      - entity: sensor.animaux_mon_chien_frequence_cardiaque_au_repos
+        name: Cœur
+      - entity: sensor.animaux_mon_chien_frequence_respiratoire_au_repos
+        name: Respiration
+      - entity: sensor.animaux_mon_chien_aboiements
+        name: Aboiements
+      - entity: sensor.animaux_mon_chien_demangeaisons
+        name: Grattage
+      - entity: sensor.animaux_mon_chien_alertes_sante_non_lues
+        name: Alertes
+  - type: entities
+    title: Tracker
+    entities:
+      - entity: sensor.animaux_tracker_xxxxxxxx_zone_d_economie_d_energie
+        name: Zone
+      - entity: sensor.animaux_tracker_xxxxxxxx_derniere_position
+        name: Dernière position
+        format: relative
+      - entity: sensor.animaux_tracker_xxxxxxxx_source_de_position
+        name: Source
+      - entity: sensor.animaux_tracker_xxxxxxxx_fin_d_abonnement
+        name: Fin d'abonnement
+        format: date
+```
+
+</details>
+
+## 🤖 Blueprint : Alerte sortie de clôture virtuelle
+
+[![Importer le blueprint dans Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fsortie_cloture.yaml)
+
+Notification quand l'animal quitte une clôture Tractive (avec un délai anti-fausse alerte), et au retour si tu veux. Clique sur le bouton, puis **Paramètres → Automatisations
+et scènes → Blueprints → Alerte sortie de clôture virtuelle** pour créer l'automatisation.
+Fichier : [`blueprints/automation/tractive_plus/sortie_cloture.yaml`](blueprints/automation/tractive_plus/sortie_cloture.yaml).
+
 ## Exemple de dashboard (Lovelace)
 
 Une carte complete pour visualiser un animal (activite, bien-etre, tracker, historique) peut etre construite avec la carte tierce custom:ultra-card (a installer separement via HACS, voir https://github.com/WJDDesigns/Ultra-Card). Remplacez les identifiants d'entites par les votres avant de l'utiliser.

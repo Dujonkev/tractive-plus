@@ -1,0 +1,71 @@
+blueprint:
+  name: Tractive Plus – Alerte sortie de clôture virtuelle
+  description: >-
+    Prévient sur ton téléphone quand ton animal quitte une clôture virtuelle
+    Tractive (et, si tu le souhaites, quand il y revient). Un délai évite les
+    fausses alertes dues à une position imprécise.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/sortie_cloture.yaml
+  homeassistant:
+    min_version: 2025.2.0
+  input:
+    geofence:
+      name: Clôture virtuelle
+      description: Capteur de présence d'une clôture, créé par Tractive Plus.
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: binary_sensor
+              device_class: presence
+    delay:
+      name: Confirmer après
+      default:
+        minutes: 2
+      selector:
+        duration: {}
+    notify_back:
+      name: Prévenir aussi au retour
+      default: true
+      selector:
+        boolean: {}
+    notify_device:
+      name: Téléphone à prévenir
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+variables:
+  notify_back: !input notify_back
+
+triggers:
+  - trigger: state
+    entity_id: !input geofence
+    from: "on"
+    to: "off"
+    for: !input delay
+    id: left
+  - trigger: state
+    entity_id: !input geofence
+    from: "off"
+    to: "on"
+    id: back
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id == 'left' or notify_back }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: >-
+      {{ '🚨 Sortie de clôture' if trigger.id == 'left' else '✅ De retour dans la clôture' }}
+    message: >-
+      {{ trigger.to_state.name }}
+      {{ '— l\'animal est sorti de la zone.' if trigger.id == 'left' else '— l\'animal est revenu.' }}
+
+mode: queued
+max: 5
