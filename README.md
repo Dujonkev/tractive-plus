@@ -53,6 +53,17 @@ le mot de passe, les positions GPS et les noms y sont masqués.
 endpoint de l'API Tractive et renvoie la réponse JSON, pratique pour explorer de
 nouvelles données.
 
+## Nouveautés 0.6.0
+
+- **États traduits** : les capteurs qui affichaient les valeurs brutes de l'API
+  (« NORMAL », « OCCASIONAL », « KNOWN_WIFI », « REGULAR », « POWER_SAVING »…) sont
+  désormais des capteurs à liste de valeurs, affichés en français : « Normal »,
+  « Occasionnelles », « Wi-Fi connu », « Normale », « Économie d'énergie »…
+  Une valeur encore inconnue de l'intégration reste affichée telle quelle.
+- ⚠️ **Changement à vérifier** : la valeur réelle de ces états passe en minuscules
+  (`NORMAL` → `normal`, `KNOWN_WIFI` → `known_wifi`). Si une automatisation, un script
+  ou une carte compare l'un de ces états, mets la valeur à jour.
+
 ## Nouveautés 0.5.1
 
 - Messages d'erreur traduits (français / anglais) : service `probe`, échec de mise à
@@ -544,7 +555,7 @@ layout:
               unified_template: >-
                 {{ "Normal" if
                 states("sensor.animaux_VOTRE_ANIMAL_frequence_cardiaque_au_repos") ==
-                "NORMAL" else
+                "normal" else
                 states("sensor.animaux_VOTRE_ANIMAL_frequence_cardiaque_au_repos")|title
                 }}
         - id: col-hr
@@ -569,7 +580,7 @@ layout:
               unified_template: >-
                 {{ "Normale" if
                 states("sensor.animaux_VOTRE_ANIMAL_frequence_respiratoire_au_repos")
-                == "NORMAL" else
+                == "normal" else
                 states("sensor.animaux_VOTRE_ANIMAL_frequence_respiratoire_au_repos")|title
                 }}
         - id: col-hb
@@ -593,7 +604,7 @@ layout:
               unified_template_mode: true
               unified_template: >-
                 {{ "Normaux" if states("sensor.animaux_VOTRE_ANIMAL_aboiements") ==
-                "NORMAL" else states("sensor.animaux_VOTRE_ANIMAL_aboiements")|title
+                "normal" else states("sensor.animaux_VOTRE_ANIMAL_aboiements")|title
                 }}
         - id: col-hi
           modules:
@@ -616,7 +627,7 @@ layout:
               unified_template_mode: true
               unified_template: >-
                 {% set v = states("sensor.animaux_VOTRE_ANIMAL_demangeaisons") %}{{
-                "Rares" if v == "INFREQUENT" else ("Normales" if v == "NORMAL"
+                "Rares" if v == "infrequent" else ("Normales" if v == "normal"
                 else v|title) }}
       column_layout: 25-25-25-25
       gap: 14
@@ -724,8 +735,8 @@ layout:
                 states("device_tracker.tracker_VOTRE_TRACKER_ID")|capitalize }} · 🛰️ {%
                 set s =
                 states("sensor.animaux_tracker_VOTRE_TRACKER_ID_source_de_position")
-                %}{{ "Wi-Fi connu" if s == "KNOWN_WIFI" else ("GPS" if s ==
-                "GPS" else s) }}
+                %}{{ "Wi-Fi connu" if s == "known_wifi" else ("GPS" if s ==
+                "gps" else s) }}
 
                 ⏱️ {% set d = (as_timestamp(now()) -
                 as_timestamp(states("sensor.animaux_tracker_VOTRE_TRACKER_ID_derniere_position"),

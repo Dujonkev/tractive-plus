@@ -47,7 +47,15 @@
         "name": "Précision de la position"
       },
       "sensor_used": {
-        "name": "Source de position"
+        "name": "Source de position",
+        "state": {
+          "gps": "GPS",
+          "known_wifi": "Wi-Fi connu",
+          "wifi": "Wi-Fi",
+          "phone": "Téléphone",
+          "cell": "Réseau mobile",
+          "kwifi": "Wi-Fi connu"
+        }
       },
       "position_time": {
         "name": "Dernière position"
@@ -59,22 +67,57 @@
         "name": "Cap"
       },
       "battery_state": {
-        "name": "État de la batterie"
+        "name": "État de la batterie",
+        "state": {
+          "full": "Pleine",
+          "regular": "Normale",
+          "low": "Faible",
+          "critical": "Critique",
+          "charging": "En charge"
+        }
       },
       "state_reason": {
-        "name": "Raison de l'état"
+        "name": "Raison de l'état",
+        "state": {
+          "operational": "En service",
+          "power_saving": "Économie d'énergie",
+          "charging": "En charge",
+          "not_reporting": "Ne répond pas",
+          "system_startup": "Démarrage",
+          "system_shutdown_user": "Éteint par l'utilisateur",
+          "system_shutdown_battery_low": "Éteint, batterie vide",
+          "out_of_battery": "Batterie vide"
+        }
       },
       "hw_status": {
-        "name": "Statut matériel"
+        "name": "Statut matériel",
+        "state": {
+          "ok": "OK",
+          "error": "Erreur",
+          "warning": "Avertissement"
+        }
       },
       "hw_report_time": {
         "name": "Dernier rapport matériel"
       },
       "clip_mounted_state": {
-        "name": "État du clip"
+        "name": "État du clip",
+        "state": {
+          "mounted": "Fixé",
+          "unmounted": "Détaché",
+          "not_mounted": "Détaché",
+          "unknown_state": "Inconnu"
+        }
       },
       "temperature_state": {
-        "name": "État de température"
+        "name": "État de température",
+        "state": {
+          "normal": "Normale",
+          "too_cold": "Trop froid",
+          "too_hot": "Trop chaud",
+          "cold": "Froid",
+          "hot": "Chaud"
+        }
       },
       "fw_version": {
         "name": "Version du firmware"
@@ -83,16 +126,32 @@
         "name": "Édition matérielle"
       },
       "battery_save_mode": {
-        "name": "Mode économie de batterie"
+        "name": "Mode économie de batterie",
+        "state": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "true": "Activé",
+          "false": "Désactivé"
+        }
       },
       "geofence_sensitivity": {
-        "name": "Sensibilité des clôtures"
+        "name": "Sensibilité des clôtures",
+        "state": {
+          "low": "Faible",
+          "medium": "Moyenne",
+          "high": "Élevée"
+        }
       },
       "zone_name": {
         "name": "Zone d'économie d'énergie"
       },
       "zone_type": {
-        "name": "Type de zone prioritaire"
+        "name": "Type de zone prioritaire",
+        "state": {
+          "power_saving": "Zone d'économie d'énergie",
+          "geofence": "Clôture virtuelle",
+          "safe_zone": "Zone sûre"
+        }
       },
       "zone_entered_at": {
         "name": "Zone prioritaire depuis"
@@ -101,28 +160,99 @@
         "name": "Zone prioritaire vue le"
       },
       "subscription_status": {
-        "name": "Statut de l'abonnement"
+        "name": "Statut de l'abonnement",
+        "state": {
+          "active": "Actif",
+          "expired": "Expiré",
+          "cancelled": "Résilié",
+          "canceled": "Résilié",
+          "paused": "En pause",
+          "pending": "En attente",
+          "trial": "Essai"
+        }
       },
       "subscription_end": {
         "name": "Fin d'abonnement"
       },
       "subscription_plan": {
-        "name": "Formule d'abonnement"
+        "name": "Formule d'abonnement",
+        "state": {
+          "basic": "Basic",
+          "premium": "Premium",
+          "unlimited": "Unlimited"
+        }
       },
       "subscription_interval": {
-        "name": "Périodicité de facturation"
+        "name": "Périodicité de facturation",
+        "state": {
+          "monthly": "Mensuelle",
+          "yearly": "Annuelle",
+          "annually": "Annuelle",
+          "biannually": "Tous les 2 ans",
+          "two_years": "Tous les 2 ans",
+          "five_years": "Tous les 5 ans",
+          "quarterly": "Trimestrielle"
+        }
       },
       "resting_heart_rate_status": {
-        "name": "Fréquence cardiaque au repos"
+        "name": "Fréquence cardiaque au repos",
+        "state": {
+          "normal": "Normal",
+          "low": "Bas",
+          "high": "Élevé",
+          "elevated": "Élevé",
+          "very_high": "Très élevé",
+          "very_low": "Très bas",
+          "insufficient_data": "Données insuffisantes",
+          "no_data": "Pas de données"
+        }
       },
       "resting_respiratory_rate_status": {
-        "name": "Fréquence respiratoire au repos"
+        "name": "Fréquence respiratoire au repos",
+        "state": {
+          "normal": "Normal",
+          "low": "Bas",
+          "high": "Élevé",
+          "elevated": "Élevé",
+          "very_high": "Très élevé",
+          "very_low": "Très bas",
+          "insufficient_data": "Données insuffisantes",
+          "no_data": "Pas de données"
+        }
       },
       "bark_status": {
-        "name": "Aboiements"
+        "name": "Aboiements",
+        "state": {
+          "normal": "Normaux",
+          "low": "Bas",
+          "high": "Élevé",
+          "elevated": "Élevé",
+          "very_high": "Très élevé",
+          "very_low": "Très bas",
+          "insufficient_data": "Données insuffisantes",
+          "no_data": "Pas de données",
+          "infrequent": "Rares",
+          "occasional": "Occasionnels",
+          "frequent": "Fréquents",
+          "very_frequent": "Très fréquents"
+        }
       },
       "scratch_status": {
-        "name": "Grattage"
+        "name": "Grattage",
+        "state": {
+          "normal": "Normales",
+          "low": "Bas",
+          "high": "Élevé",
+          "elevated": "Élevé",
+          "very_high": "Très élevé",
+          "very_low": "Très bas",
+          "insufficient_data": "Données insuffisantes",
+          "no_data": "Pas de données",
+          "infrequent": "Rares",
+          "occasional": "Occasionnelles",
+          "frequent": "Fréquentes",
+          "very_frequent": "Très fréquentes"
+        }
       },
       "health_alerts": {
         "name": "Alertes santé"

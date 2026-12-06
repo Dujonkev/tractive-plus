@@ -171,3 +171,33 @@ async def test_unload(
     await _setup(hass, config_entry)
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     assert config_entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_enum_states_are_normalized(
+    hass: HomeAssistant, mock_api: dict[str, Any], config_entry: MockConfigEntry
+) -> None:
+    """Les états bruts de l'API deviennent des enums traduisibles (minuscules)."""
+    mock_api[f"tracker/{TRACKER_ID}"] = {
+        "fw_version": "1.2.3",
+        "hw_edition": "DOG6",
+        "battery_state": "REGULAR",
+        "geofence_sensitivity": "HIGH",
+        "battery_save_mode": False,
+    }
+    mock_api[f"device_pos_report/{TRACKER_ID}"]["sensor_used"] = "KNOWN_WIFI"
+    mock_api[f"aps:pet/{PET_ID}/health/overview"]["content"]["scratch"] = {
+        "status": "SOMETHING NEW"
+    }
+    await _setup(hass, config_entry)
+
+    hw = _state(hass, f"{TRACKER_ID}_plus_hw_status")
+    assert hw.state == "ok"
+    assert hw.attributes["device_class"] == "enum"
+    assert _state(hass, f"{TRACKER_ID}_plus_battery_state").state == "regular"
+    assert _state(hass, f"{TRACKER_ID}_plus_geofence_sensitivity").state == "high"
+    assert _state(hass, f"{TRACKER_ID}_plus_battery_save_mode").state == "off"
+    assert _state(hass, f"{TRACKER_ID}_plus_sensor_used").state == "known_wifi"
+    # Valeur inconnue : gardée (normalisée) et ajoutée aux options, sans erreur.
+    scratch = _state(hass, f"{PET_ID}_plus_scratch_status")
+    assert scratch.state == "something_new"
+    assert "something_new" in scratch.attributes["options"]

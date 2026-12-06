@@ -47,7 +47,15 @@
         "name": "Position accuracy"
       },
       "sensor_used": {
-        "name": "Position source"
+        "name": "Position source",
+        "state": {
+          "gps": "GPS",
+          "known_wifi": "Known Wi-Fi",
+          "wifi": "Wi-Fi",
+          "phone": "Phone",
+          "cell": "Cellular",
+          "kwifi": "Known Wi-Fi"
+        }
       },
       "position_time": {
         "name": "Last position"
@@ -59,22 +67,57 @@
         "name": "Course"
       },
       "battery_state": {
-        "name": "Battery state"
+        "name": "Battery state",
+        "state": {
+          "full": "Full",
+          "regular": "Regular",
+          "low": "Low",
+          "critical": "Critical",
+          "charging": "Charging"
+        }
       },
       "state_reason": {
-        "name": "State reason"
+        "name": "State reason",
+        "state": {
+          "operational": "Operational",
+          "power_saving": "Power saving",
+          "charging": "Charging",
+          "not_reporting": "Not reporting",
+          "system_startup": "Starting up",
+          "system_shutdown_user": "Turned off by user",
+          "system_shutdown_battery_low": "Turned off, battery empty",
+          "out_of_battery": "Out of battery"
+        }
       },
       "hw_status": {
-        "name": "Hardware status"
+        "name": "Hardware status",
+        "state": {
+          "ok": "OK",
+          "error": "Error",
+          "warning": "Warning"
+        }
       },
       "hw_report_time": {
         "name": "Last hardware report"
       },
       "clip_mounted_state": {
-        "name": "Clip state"
+        "name": "Clip state",
+        "state": {
+          "mounted": "Mounted",
+          "unmounted": "Unmounted",
+          "not_mounted": "Not mounted",
+          "unknown_state": "Unknown"
+        }
       },
       "temperature_state": {
-        "name": "Temperature state"
+        "name": "Temperature state",
+        "state": {
+          "normal": "Normal",
+          "too_cold": "Too cold",
+          "too_hot": "Too hot",
+          "cold": "Cold",
+          "hot": "Hot"
+        }
       },
       "fw_version": {
         "name": "Firmware version"
@@ -83,16 +126,32 @@
         "name": "Hardware edition"
       },
       "battery_save_mode": {
-        "name": "Battery save mode"
+        "name": "Battery save mode",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "true": "On",
+          "false": "Off"
+        }
       },
       "geofence_sensitivity": {
-        "name": "Geofence sensitivity"
+        "name": "Geofence sensitivity",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
       },
       "zone_name": {
         "name": "Power saving zone"
       },
       "zone_type": {
-        "name": "Priority zone type"
+        "name": "Priority zone type",
+        "state": {
+          "power_saving": "Power saving zone",
+          "geofence": "Virtual fence",
+          "safe_zone": "Safe zone"
+        }
       },
       "zone_entered_at": {
         "name": "Priority zone since"
@@ -101,28 +160,99 @@
         "name": "Priority zone last seen"
       },
       "subscription_status": {
-        "name": "Subscription status"
+        "name": "Subscription status",
+        "state": {
+          "active": "Active",
+          "expired": "Expired",
+          "cancelled": "Cancelled",
+          "canceled": "Canceled",
+          "paused": "Paused",
+          "pending": "Pending",
+          "trial": "Trial"
+        }
       },
       "subscription_end": {
         "name": "Subscription end"
       },
       "subscription_plan": {
-        "name": "Subscription plan"
+        "name": "Subscription plan",
+        "state": {
+          "basic": "Basic",
+          "premium": "Premium",
+          "unlimited": "Unlimited"
+        }
       },
       "subscription_interval": {
-        "name": "Billing interval"
+        "name": "Billing interval",
+        "state": {
+          "monthly": "Monthly",
+          "yearly": "Yearly",
+          "annually": "Annually",
+          "biannually": "Every 2 years",
+          "two_years": "Every 2 years",
+          "five_years": "Every 5 years",
+          "quarterly": "Quarterly"
+        }
       },
       "resting_heart_rate_status": {
-        "name": "Resting heart rate"
+        "name": "Resting heart rate",
+        "state": {
+          "normal": "Normal",
+          "low": "Low",
+          "high": "High",
+          "elevated": "Elevated",
+          "very_high": "Very high",
+          "very_low": "Very low",
+          "insufficient_data": "Not enough data",
+          "no_data": "No data"
+        }
       },
       "resting_respiratory_rate_status": {
-        "name": "Resting respiratory rate"
+        "name": "Resting respiratory rate",
+        "state": {
+          "normal": "Normal",
+          "low": "Low",
+          "high": "High",
+          "elevated": "Elevated",
+          "very_high": "Very high",
+          "very_low": "Very low",
+          "insufficient_data": "Not enough data",
+          "no_data": "No data"
+        }
       },
       "bark_status": {
-        "name": "Barking"
+        "name": "Barking",
+        "state": {
+          "normal": "Normal",
+          "low": "Low",
+          "high": "High",
+          "elevated": "Elevated",
+          "very_high": "Very high",
+          "very_low": "Very low",
+          "insufficient_data": "Not enough data",
+          "no_data": "No data",
+          "infrequent": "Infrequent",
+          "occasional": "Occasional",
+          "frequent": "Frequent",
+          "very_frequent": "Very frequent"
+        }
       },
       "scratch_status": {
-        "name": "Scratching"
+        "name": "Scratching",
+        "state": {
+          "normal": "Normal",
+          "low": "Low",
+          "high": "High",
+          "elevated": "Elevated",
+          "very_high": "Very high",
+          "very_low": "Very low",
+          "insufficient_data": "Not enough data",
+          "no_data": "No data",
+          "infrequent": "Infrequent",
+          "occasional": "Occasional",
+          "frequent": "Frequent",
+          "very_frequent": "Very frequent"
+        }
       },
       "health_alerts": {
         "name": "Health alerts"

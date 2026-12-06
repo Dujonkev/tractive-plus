@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -77,6 +78,38 @@ def _settings(d: dict[str, Any]) -> dict[str, Any]:
     return ((d.get("trackable") or {}).get("details") or {}).get(
         "activity_settings"
     ) or {}
+
+
+# États bruts de l'API Tractive (« NORMAL », « KNOWN_WIFI »…) : exposés en
+# minuscules comme capteurs « enum », ce qui permet de les traduire. Une valeur
+# inconnue reste affichée telle quelle (ajoutée dynamiquement aux options).
+ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
+    "sensor_used": ("gps", "known_wifi", "wifi", "phone", "cell", "kwifi",),
+    "battery_state": ("full", "regular", "low", "critical", "charging",),
+    "state_reason": ("operational", "power_saving", "charging", "not_reporting", "system_startup", "system_shutdown_user", "system_shutdown_battery_low", "out_of_battery",),
+    "hw_status": ("ok", "error", "warning",),
+    "clip_mounted_state": ("mounted", "unmounted", "not_mounted", "unknown_state",),
+    "temperature_state": ("normal", "too_cold", "too_hot", "cold", "hot",),
+    "battery_save_mode": ("on", "off", "true", "false",),
+    "geofence_sensitivity": ("low", "medium", "high",),
+    "zone_type": ("power_saving", "geofence", "safe_zone",),
+    "subscription_status": ("active", "expired", "cancelled", "canceled", "paused", "pending", "trial",),
+    "subscription_plan": ("basic", "premium", "unlimited",),
+    "subscription_interval": ("monthly", "yearly", "annually", "biannually", "two_years", "five_years", "quarterly",),
+    "resting_heart_rate_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data",),
+    "resting_respiratory_rate_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data",),
+    "bark_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data", "infrequent", "occasional", "frequent", "very_frequent",),
+    "scratch_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data", "infrequent", "occasional", "frequent", "very_frequent",),
+}
+
+
+def _enum(value: Any) -> str | None:
+    """Normalise un état brut de l'API en clé de traduction."""
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool):
+        return "on" if value else "off"
+    return re.sub(r"[^a-z0-9_]+", "_", str(value).strip().lower()).strip("_") or None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -388,14 +421,28 @@ class TractivePlusSensor(TractivePlusEntity, SensorEntity):
         super().__init__(coordinator, kind, obj_id)
         self.entity_description = description
         self._attr_unique_id = f"{obj_id}_plus_{description.key}"
+        self._enum_options = ENUM_OPTIONS.get(description.key)
+        if self._enum_options is not None:
+            self._attr_device_class = SensorDeviceClass.ENUM
 
     @property
     def native_value(self) -> Any:
         """Valeur du capteur."""
         try:
-            return self.entity_description.value_fn(self._obj)
+            value = self.entity_description.value_fn(self._obj)
         except (KeyError, TypeError, ValueError, ZeroDivisionError, IndexError):
             return None
+        return _enum(value) if self._enum_options is not None else value
+
+    @property
+    def options(self) -> list[str] | None:
+        """Valeurs possibles (enum), plus la valeur actuelle si elle est nouvelle."""
+        if self._enum_options is None:
+            return super().options
+        current = self.native_value
+        if current is not None and current not in self._enum_options:
+            return [*self._enum_options, current]
+        return list(self._enum_options)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
