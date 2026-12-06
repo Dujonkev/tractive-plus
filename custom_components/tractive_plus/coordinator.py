@@ -135,9 +135,17 @@ class TractivePlusCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             return await self._update()
         except TractivePlusAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN,
+                translation_key="auth_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
         except TractivePlusError as err:
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
     async def _tracker_and_pet(
         self, item: dict[str, Any], refresh_slow: bool, subscriptions: list[dict[str, Any]]

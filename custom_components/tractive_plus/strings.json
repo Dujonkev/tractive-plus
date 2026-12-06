@@ -183,5 +183,22 @@
         }
       }
     }
+  },
+  "exceptions": {
+    "no_loaded_entry": {
+      "message": "No Tractive Plus entry is loaded."
+    },
+    "probe_failed": {
+      "message": "Calling the Tractive endpoint \"{path}\" failed: {error}"
+    },
+    "credentials_required": {
+      "message": "Tractive credentials are required."
+    },
+    "auth_failed": {
+      "message": "Tractive rejected the credentials: {error}"
+    },
+    "update_failed": {
+      "message": "Updating Tractive data failed: {error}"
+    }
   }
 }

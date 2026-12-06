@@ -53,6 +53,13 @@ le mot de passe, les positions GPS et les noms y sont masqués.
 endpoint de l'API Tractive et renvoie la réponse JSON, pratique pour explorer de
 nouvelles données.
 
+## Nouveautés 0.5.1
+
+- Messages d'erreur traduits (français / anglais) : service `probe`, échec de mise à
+  jour, identifiants refusés.
+- Service `probe` : une réponse binaire (photo…) est désormais renvoyée encodée en
+  base64 (`result_base64`, `size`) au lieu de faire échouer l'appel.
+
 ## Nouveautés 0.5.0
 
 - **Reconfigurer** : changez l'e-mail ou le mot de passe Tractive sans supprimer

@@ -121,6 +121,17 @@ async def test_probe_service(
     )
     assert result["result"]["fw_version"] == "1.2.3"
 
+    # Réponse binaire (photo) : renvoyée encodée en base64.
+    mock_api["aps:pet/p1/photo"] = b"\x89PNG"
+    result = await hass.services.async_call(
+        DOMAIN,
+        "probe",
+        {"path": "pet/p1/photo", "aps": True},
+        blocking=True,
+        return_response=True,
+    )
+    assert result == {"result_base64": "iVBORw==", "size": 4}
+
     with pytest.raises(HomeAssistantError):
         await hass.services.async_call(
             DOMAIN,

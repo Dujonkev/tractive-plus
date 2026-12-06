@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from typing import Any
 
 import voluptuous as vol
@@ -46,15 +47,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             and (entry_id is None or e.entry_id == entry_id)
         ]
         if not entries:
-            raise HomeAssistantError("Aucune entrée Tractive Plus chargée")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="no_loaded_entry"
+            )
         coordinator: TractivePlusCoordinator = entries[0].runtime_data
         path = call.data["path"]
         try:
             result = await coordinator.request(path, aps=call.data["aps"])
         except TractivePlusError as err:
             raise HomeAssistantError(
-                f"Appel à l'endpoint Tractive « {path} » impossible : {err}"
+                translation_domain=DOMAIN,
+                translation_key="probe_failed",
+                translation_placeholders={"path": path, "error": str(err)},
             ) from err
+        if isinstance(result, bytes):
+            # Réponse binaire (photo…) : encodée pour rester sérialisable.
+            return {
+                "result_base64": base64.b64encode(result).decode(),
+                "size": len(result),
+            }
         return {"result": result}
 
     async_register_admin_service(
@@ -75,7 +86,9 @@ async def async_setup_entry(
     if CONF_EMAIL not in entry.data or CONF_PASSWORD not in entry.data:
         # Entree creee par une version < 0.3.0 (sans identifiants) :
         # Home Assistant propose alors de saisir les identifiants Tractive.
-        raise ConfigEntryAuthFailed("Identifiants Tractive requis")
+        raise ConfigEntryAuthFailed(
+            translation_domain=DOMAIN, translation_key="credentials_required"
+        )
 
     coordinator = TractivePlusCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
