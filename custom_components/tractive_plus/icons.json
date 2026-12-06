@@ -1,0 +1,130 @@
+{
+  "entity": {
+    "sensor": {
+      "sensor_used": {
+        "default": "mdi:crosshairs-gps",
+        "state": {
+          "gps": "mdi:crosshairs-gps",
+          "known_wifi": "mdi:wifi-marker",
+          "wifi": "mdi:wifi",
+          "phone": "mdi:cellphone-marker",
+          "cell": "mdi:signal-cellular-3"
+        }
+      },
+      "course": {
+        "default": "mdi:compass"
+      },
+      "battery_state": {
+        "default": "mdi:battery-heart-variant",
+        "state": {
+          "full": "mdi:battery",
+          "regular": "mdi:battery-70",
+          "low": "mdi:battery-low",
+          "critical": "mdi:battery-alert-variant-outline",
+          "charging": "mdi:battery-charging"
+        }
+      },
+      "state_reason": {
+        "default": "mdi:information-outline",
+        "state": {
+          "power_saving": "mdi:leaf",
+          "charging": "mdi:battery-charging",
+          "not_reporting": "mdi:access-point-off",
+          "out_of_battery": "mdi:battery-off-outline"
+        }
+      },
+      "clip_mounted_state": {
+        "default": "mdi:paperclip"
+      },
+      "battery_save_mode": {
+        "default": "mdi:battery-clock",
+        "state": {
+          "on": "mdi:leaf",
+          "off": "mdi:battery-clock-outline"
+        }
+      },
+      "geofence_sensitivity": {
+        "default": "mdi:tune"
+      },
+      "zone_name": {
+        "default": "mdi:home-map-marker"
+      },
+      "subscription_status": {
+        "default": "mdi:card-account-details-outline",
+        "state": {
+          "active": "mdi:card-account-details-star-outline",
+          "expired": "mdi:card-remove-outline",
+          "cancelled": "mdi:card-remove-outline",
+          "canceled": "mdi:card-remove-outline"
+        }
+      },
+      "resting_heart_rate_status": {
+        "default": "mdi:heart-pulse",
+        "state": {
+          "high": "mdi:alert-circle-outline",
+          "elevated": "mdi:alert-circle-outline",
+          "very_high": "mdi:alert-circle",
+          "low": "mdi:alert-circle-outline",
+          "very_low": "mdi:alert-circle"
+        }
+      },
+      "resting_respiratory_rate_status": {
+        "default": "mdi:lungs",
+        "state": {
+          "high": "mdi:alert-circle-outline",
+          "elevated": "mdi:alert-circle-outline",
+          "very_high": "mdi:alert-circle",
+          "low": "mdi:alert-circle-outline",
+          "very_low": "mdi:alert-circle"
+        }
+      },
+      "bark_status": {
+        "default": "mdi:dog-side"
+      },
+      "scratch_status": {
+        "default": "mdi:paw"
+      },
+      "health_alerts": {
+        "default": "mdi:alert-decagram"
+      },
+      "activity_goal_progress": {
+        "default": "mdi:target"
+      },
+      "sleep_total": {
+        "default": "mdi:sleep"
+      },
+      "activity_current_hour": {
+        "default": "mdi:chart-timeline-variant"
+      },
+      "daily_distance_goal": {
+        "default": "mdi:map-marker-distance"
+      },
+      "daily_points_goal": {
+        "default": "mdi:trophy-outline"
+      },
+      "temperature_state": {
+        "default": "mdi:thermometer",
+        "state": {
+          "too_cold": "mdi:snowflake-thermometer",
+          "cold": "mdi:snowflake-thermometer",
+          "too_hot": "mdi:thermometer-alert",
+          "hot": "mdi:thermometer-high"
+        }
+      }
+    },
+    "binary_sensor": {
+      "in_power_saving_zone": {
+        "default": "mdi:home-map-marker"
+      },
+      "insurance_active": {
+        "default": "mdi:shield-check"
+      },
+      "subscription_recurring": {
+        "default": "mdi:autorenew"
+      },
+      "separation_phase": {
+        "default": "mdi:account-arrow-right"
+      }
+    }
+  }
+}

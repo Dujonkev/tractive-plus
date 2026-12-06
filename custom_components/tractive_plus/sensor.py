@@ -148,7 +148,6 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
     TPSensorDescription(
         key="sensor_used",
         translation_key="sensor_used",
-        icon="mdi:crosshairs-gps",
         value_fn=lambda d: d["pos"].get("sensor_used"),
     ),
     TPSensorDescription(
@@ -169,21 +168,18 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         key="course",
         translation_key="course",
         native_unit_of_measurement=DEGREE,
-        icon="mdi:compass",
         value_fn=lambda d: d["pos"].get("course"),
     ),
     TPSensorDescription(
         key="battery_state",
         translation_key="battery_state",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:battery-heart-variant",
         value_fn=lambda d: d["details"].get("battery_state"),
     ),
     TPSensorDescription(
         key="state_reason",
         translation_key="state_reason",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:information-outline",
         value_fn=lambda d: d["details"].get("state_reason"),
     ),
     TPSensorDescription(
@@ -203,7 +199,6 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         key="clip_mounted_state",
         translation_key="clip_mounted_state",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:paperclip",
         value_fn=lambda d: d["hw"].get("clip_mounted_state"),
     ),
     TPSensorDescription(
@@ -228,20 +223,17 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         key="battery_save_mode",
         translation_key="battery_save_mode",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:battery-clock",
         value_fn=lambda d: d["details"].get("battery_save_mode"),
     ),
     TPSensorDescription(
         key="geofence_sensitivity",
         translation_key="geofence_sensitivity",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:tune",
         value_fn=lambda d: d["details"].get("geofence_sensitivity"),
     ),
     TPSensorDescription(
         key="zone_name",
         translation_key="zone_name",
-        icon="mdi:home-map-marker",
         value_fn=_psz_name,
     ),
     TPSensorDescription(
@@ -267,7 +259,6 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         key="subscription_status",
         translation_key="subscription_status",
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:card-account-details-outline",
         value_fn=lambda d: d["subscription"].get("status"),
     ),
     TPSensorDescription(
@@ -295,14 +286,12 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
     TPSensorDescription(
         key="resting_heart_rate_status",
         translation_key="resting_heart_rate_status",
-        icon="mdi:heart-pulse",
         value_fn=lambda d: _ov(d, "restingHeartRate", "status"),
         attrs_fn=lambda d: {"day_offset": _ov(d, "restingHeartRate", "dayOffset")},
     ),
     TPSensorDescription(
         key="resting_respiratory_rate_status",
         translation_key="resting_respiratory_rate_status",
-        icon="mdi:lungs",
         value_fn=lambda d: _ov(d, "restingRespiratoryRate", "status"),
         attrs_fn=lambda d: {
             "day_offset": _ov(d, "restingRespiratoryRate", "dayOffset")
@@ -311,21 +300,18 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
     TPSensorDescription(
         key="bark_status",
         translation_key="bark_status",
-        icon="mdi:dog-side",
         value_fn=lambda d: _ov(d, "bark", "status"),
         attrs_fn=lambda d: {"day_offset": _ov(d, "bark", "dayOffset")},
     ),
     TPSensorDescription(
         key="scratch_status",
         translation_key="scratch_status",
-        icon="mdi:paw",
         value_fn=lambda d: _ov(d, "scratch", "status"),
         attrs_fn=lambda d: {"day_offset": _ov(d, "scratch", "dayOffset")},
     ),
     TPSensorDescription(
         key="health_alerts",
         translation_key="health_alerts",
-        icon="mdi:alert-decagram",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: _ov(d, "healthAlerts", "unseenCount"),
     ),
@@ -334,7 +320,6 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="activity_goal_progress",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:target",
         value_fn=lambda d: round(
             100
             * (_ov(d, "activity", "minutesActive") or 0)
@@ -348,7 +333,6 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="sleep_total",
         native_unit_of_measurement=UnitOfTime.MINUTES,
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:sleep",
         value_fn=lambda d: _sum_or_none(
             _ov(d, "sleep", "minutesDaySleep"), _ov(d, "sleep", "minutesNightSleep")
         ),
@@ -358,7 +342,6 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="activity_current_hour",
         native_unit_of_measurement=UnitOfTime.MINUTES,
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:chart-timeline-variant",
         value_fn=lambda d: _hour_value(_ov(d, "activity", "hourlyDistribution")),
         attrs_fn=lambda d: {
             "hourly_distribution": _ov(d, "activity", "hourlyDistribution")
@@ -376,13 +359,11 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="daily_distance_goal",
         native_unit_of_measurement=UnitOfLength.METERS,
         device_class=SensorDeviceClass.DISTANCE,
-        icon="mdi:map-marker-distance",
         value_fn=lambda d: _settings(d).get("daily_distance_goal"),
     ),
     TPSensorDescription(
         key="daily_points_goal",
         translation_key="daily_points_goal",
-        icon="mdi:trophy-outline",
         value_fn=lambda d: _settings(d).get("daily_goal"),
     ),
 )
