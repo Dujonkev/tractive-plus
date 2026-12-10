@@ -1,0 +1,71 @@
+blueprint:
+  name: Tractive Plus – Alerte santé
+  description: >-
+    Te prévient dès qu'un indicateur de santé sort de l'ordinaire : rythme
+    cardiaque ou respiratoire au repos anormal, aboiements ou grattage
+    fréquents, ou nouvelle alerte santé Tractive.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/alerte_sante.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    pet_name:
+      name: Nom de l'animal
+      default: Django
+      selector:
+        text:
+    watched:
+      name: Indicateurs surveillés
+      description: Fréquence cardiaque, respiratoire, aboiements, grattage…
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    unread_alerts:
+      name: Capteur « Alertes santé non lues »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    notify:
+      name: Action de notification
+      selector:
+        text:
+
+variables:
+  pet: !input pet_name
+  notify: !input notify
+  bad_states: [high, elevated, very_high, low, very_low, frequent, very_frequent]
+
+triggers:
+  - trigger: state
+    entity_id: !input watched
+    id: indicateur
+  - trigger: numeric_state
+    entity_id: !input unread_alerts
+    above: 0
+    id: alerte
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'alerte'
+         or (trigger.to_state.state in bad_states
+             and trigger.from_state.state not in bad_states) }}
+
+actions:
+  - action: "{{ notify }}"
+    data:
+      title: "🩺 {{ pet }} : à surveiller"
+      message: >-
+        {% if trigger.id == 'alerte' %}
+        Nouvelle alerte santé dans l'appli Tractive.
+        {% else %}
+        {{ trigger.to_state.name }} : {{ state_translated(trigger.entity_id) }}.
+        {% endif %}
+
+mode: queued

@@ -1,0 +1,98 @@
+blueprint:
+  name: Tractive Plus – Résumé santé du soir
+  description: >-
+    Chaque soir, une notification avec la journée de ton animal : objectif
+    d'activité, sommeil, rythme cardiaque et respiratoire au repos, aboiements,
+    grattage et alertes santé.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/resume_sante.yaml
+  homeassistant:
+    min_version: 2024.12.0
+  input:
+    pet_name:
+      name: Nom de l'animal
+      default: Django
+      selector:
+        text:
+    time:
+      name: Heure du résumé
+      default: "21:00:00"
+      selector:
+        time:
+    goal:
+      name: Capteur « Progression de l'objectif »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    sleep:
+      name: Capteur « Sommeil total »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    heart:
+      name: Capteur « Fréquence cardiaque au repos »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    breath:
+      name: Capteur « Fréquence respiratoire au repos »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    bark:
+      name: Capteur « Aboiements »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    scratch:
+      name: Capteur « Grattage / démangeaisons »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    notify:
+      name: Action de notification
+      description: Par exemple notify.mobile_app_galaxy_s24kevin
+      selector:
+        text:
+
+triggers:
+  - trigger: time
+    at: !input time
+
+variables:
+  pet: !input pet_name
+  goal: !input goal
+  sleep: !input sleep
+  heart: !input heart
+  breath: !input breath
+  bark: !input bark
+  scratch: !input scratch
+  notify: !input notify
+
+actions:
+  - action: "{{ notify }}"
+    data:
+      title: "🐾 La journée de {{ pet }}"
+      message: >-
+        {% set g = states(goal) | float(0) %}
+        {{ '🏆' if g >= 100 else '🚶' }} Objectif : {{ g | round(0) | int }} %
+        · 😴 Sommeil : {{ (states(sleep) | float(0) / 60) | round(1) }} h
+        · ❤️ Repos : {{ state_translated(heart) }}
+        · 🫁 Respiration : {{ state_translated(breath) }}
+        · 🗣️ Aboiements : {{ state_translated(bark) }}
+        · 🐕 Grattage : {{ state_translated(scratch) }}
+
+mode: single

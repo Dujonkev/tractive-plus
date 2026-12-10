@@ -215,6 +215,13 @@ Notification quand l'animal quitte une clôture Tractive (avec un délai anti-fa
 et scènes → Blueprints → Alerte sortie de clôture virtuelle** pour créer l'automatisation.
 Fichier : [`blueprints/automation/tractive_plus/sortie_cloture.yaml`](blueprints/automation/tractive_plus/sortie_cloture.yaml).
 
+## 🩺 Blueprints santé
+
+- **Résumé santé du soir** [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fresume_sante.yaml) :
+  chaque soir, objectif d'activité, sommeil, rythmes au repos, aboiements et grattage en une notification.
+- **Alerte santé** [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Falerte_sante.yaml) :
+  prévient dès qu'un indicateur sort de l'ordinaire ou qu'une alerte santé arrive.
+
 ## Exemple de dashboard (Lovelace)
 
 Une carte complete pour visualiser un animal (activite, bien-etre, tracker, historique) peut etre construite avec la carte tierce custom:ultra-card (a installer separement via HACS, voir https://github.com/WJDDesigns/Ultra-Card). Remplacez les identifiants d'entites par les votres avant de l'utiliser.
