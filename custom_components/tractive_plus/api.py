@@ -74,7 +74,13 @@ class TractivePlusApi:
                 raise
             except (aiohttp.ClientError, TimeoutError, ValueError) as err:
                 raise TractivePlusError(f"Authentification impossible : {err}") from err
-            if not isinstance(creds, dict) or "access_token" not in creds:
+            if (
+                not isinstance(creds, dict)
+                or not isinstance(creds.get("access_token"), str)
+                or not creds["access_token"]
+                or not isinstance(creds.get("user_id"), (str, int))
+                or not str(creds["user_id"])
+            ):
                 raise TractivePlusAuthError("Réponse d'authentification inattendue")
             self._credentials = creds
             return creds
@@ -104,7 +110,9 @@ class TractivePlusApi:
     async def request(self, uri: str, aps: bool = False) -> Any:
         """Requete GET authentifiee sur l'API Tractive."""
         url = self._build_url(APS_API_URL if aps else API_URL, uri)
-        for attempt in range(MAX_RETRIES + 1):
+        auth_retried = False
+        rate_limit_retries = 0
+        while True:
             creds = await self.authenticate()
             headers = {
                 **self._base_headers(),
@@ -116,13 +124,18 @@ class TractivePlusApi:
                     url, headers=headers, timeout=TIMEOUT
                 ) as resp:
                     if resp.status == HTTPStatus.UNAUTHORIZED:
-                        # Jeton expire cote serveur : on en redemande un une fois.
+                        # Jeton expire cote serveur : on en redemande une seule fois.
+                        if auth_retried:
+                            raise TractivePlusAuthError("Jeton Tractive refusé")
                         self._credentials = None
-                        if attempt < MAX_RETRIES:
-                            continue
-                        raise TractivePlusAuthError("Jeton Tractive refusé")
-                    if resp.status == HTTPStatus.TOO_MANY_REQUESTS and attempt < MAX_RETRIES:
-                        await asyncio.sleep(10 * (attempt + 1))
+                        auth_retried = True
+                        continue
+                    if (
+                        resp.status == HTTPStatus.TOO_MANY_REQUESTS
+                        and rate_limit_retries < MAX_RETRIES
+                    ):
+                        rate_limit_retries += 1
+                        await asyncio.sleep(10 * rate_limit_retries)
                         continue
                     resp.raise_for_status()
                     if "application/json" in resp.headers.get("Content-Type", ""):
@@ -130,6 +143,5 @@ class TractivePlusApi:
                     return await resp.read()
             except TractivePlusError:
                 raise
-            except (aiohttp.ClientError, TimeoutError) as err:
+            except (aiohttp.ClientError, TimeoutError, ValueError) as err:
                 raise TractivePlusError(f"Requête {uri} impossible : {err}") from err
-        raise TractivePlusError(f"Requête {uri} impossible après plusieurs essais")
