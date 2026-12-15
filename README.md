@@ -11,6 +11,9 @@
   <a href="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml/badge.svg" alt="Validate"></a>
 </p>
 
+
+<p align="center"><img src="docs/apercu.png" alt="Aperçu" width="900"></p>
+
 ## Pourquoi cette intégration ?
 
 L'intégration officielle **Tractive** de Home Assistant n'expose qu'une petite partie
