@@ -5,7 +5,7 @@
 <h1 align="center">Tractive Plus — intégration Home Assistant</h1>
 
 <p align="center">
-  <a href="https://github.com/hacs/integration"><img src="https://img.shields.io/badge/HACS-custom-41BDF5.svg" alt="HACS custom"></a>
+  <img src="https://img.shields.io/badge/Marketplace-officiel-41BDF5.svg" alt="Dans le Marketplace officiel">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT"></a>
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.2%2B-blue.svg" alt="Home Assistant 2025.2+">
   <a href="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml/badge.svg" alt="Validate"></a>
@@ -104,11 +104,10 @@ nouvelles données.
 
 ## Installation
 
-### Via HACS (dépôt personnalisé)
+### Via le Marketplace
 
-1. HACS → menu ⋮ → **Dépôts personnalisés**
-2. URL : `https://github.com/Dujonkev/tractive-plus`, catégorie : **Integration**
-3. Rechercher **Tractive Plus**, installer, puis redémarrer Home Assistant
+1. **Paramètres → Marketplace**
+2. Rechercher **Tractive Plus**, installer, puis redémarrer Home Assistant
 4. **Paramètres → Appareils et services → Ajouter une intégration → Tractive Plus**
 
 ### Manuellement
@@ -227,7 +226,7 @@ Fichier : [`blueprints/automation/tractive_plus/sortie_cloture.yaml`](blueprints
 
 ## Exemple de dashboard (Lovelace)
 
-Une carte complete pour visualiser un animal (activite, bien-etre, tracker, historique) peut etre construite avec la carte tierce custom:ultra-card (a installer separement via HACS, voir https://github.com/WJDDesigns/Ultra-Card). Remplacez les identifiants d'entites par les votres avant de l'utiliser.
+Une carte complete pour visualiser un animal (activite, bien-etre, tracker, historique) peut etre construite avec la carte tierce custom:ultra-card (a installer separement via le Marketplace, voir https://github.com/WJDDesigns/Ultra-Card). Remplacez les identifiants d'entites par les votres avant de l'utiliser.
 
 ![Exemple de dashboard Tractive Plus](dashboard-example.png)
 
@@ -1196,8 +1195,8 @@ telemetry, hardware status, power-saving zones, subscription, health and activit
 data, plus a `probe` service to explore the API. All entities are translated into
 English and French.
 
-Install it through HACS (custom repository `https://github.com/Dujonkev/tractive-plus`,
-category *Integration*), restart Home Assistant, then add **Tractive Plus** from
+Install it from the Home Assistant Marketplace (**Settings → Marketplace**, search for
+*Tractive Plus*), restart Home Assistant, then add **Tractive Plus** from
 **Settings → Devices & services** and enter your Tractive email and password.
 Credentials can later be changed with **⋮ → Reconfigure**. Requires Home Assistant
 2025.2 or newer.
