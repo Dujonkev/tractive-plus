@@ -1,6 +1,6 @@
 # Journal des versions
 
-## Non publié
+## 0.6.1
 
 - **API plus robuste** : un jeton refusé n'est redemandé qu'une fois, les réponses
   « trop de requêtes » sont réessayées avec une attente croissante, et une réponse
