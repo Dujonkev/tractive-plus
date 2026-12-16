@@ -1,0 +1,79 @@
+blueprint:
+  name: Tractive Plus – Abonnement bientôt expiré
+  description: >-
+    Prévient quelques jours avant la fin de l'abonnement Tractive, puis la veille,
+    et si l'abonnement passe à « Expiré ». Sans abonnement actif, le traceur
+    n'envoie plus de position.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/fin_abonnement.yaml
+  homeassistant:
+    min_version: 2025.2.0
+  input:
+    subscription_end:
+      name: Capteur « Fin d'abonnement »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    subscription_status:
+      name: Capteur « Statut de l'abonnement »
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    days_before:
+      name: Prévenir combien de jours avant
+      default: 7
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: jours
+    check_time:
+      name: Vérifier chaque jour à
+      default: "10:00:00"
+      selector:
+        time: {}
+    notify_device:
+      name: Téléphone à prévenir
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+variables:
+  subscription_end: !input subscription_end
+  days_before: !input days_before
+  days_left: >-
+    {% set end = as_datetime(states(subscription_end)) %}
+    {{ (as_local(end).date() - now().date()).days if end is not none else none }}
+
+triggers:
+  - trigger: time
+    at: !input check_time
+    id: daily
+  - trigger: state
+    entity_id: !input subscription_status
+    to: expired
+    id: expired
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'expired' or (days_left is number and days_left in [days_before | int, 1]) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: >-
+      {{ '⛔ Abonnement Tractive expiré' if trigger.id == 'expired'
+         else '📅 Abonnement Tractive : fin dans ' ~ days_left ~ ' jour' ~ ('s' if days_left > 1 else '') }}
+    message: >-
+      {% if trigger.id == 'expired' %}Le traceur n'enverra plus sa position tant que l'abonnement n'est pas renouvelé.
+      {% else %}Fin prévue le {{ as_local(as_datetime(states(subscription_end))).strftime('%d/%m/%Y') }}. Vérifie le renouvellement dans l'appli Tractive.{% endif %}
+
+mode: single

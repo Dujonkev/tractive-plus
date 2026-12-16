@@ -1,0 +1,61 @@
+blueprint:
+  name: Tractive Plus – Batterie du collier faible
+  description: >-
+    Prévient quand la batterie du traceur Tractive passe à « Faible » ou
+    « Critique », puis une seconde fois le soir si le traceur n'est toujours pas
+    en charge, pour ne pas partir en promenade avec un collier vide.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/batterie_faible.yaml
+  homeassistant:
+    min_version: 2025.2.0
+  input:
+    battery_state:
+      name: Capteur « État de la batterie »
+      description: Créé par Tractive Plus (sensor.<traceur>_etat_de_la_batterie).
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    evening_time:
+      name: Rappel du soir à
+      default: "21:00:00"
+      selector:
+        time: {}
+    notify_device:
+      name: Téléphone à prévenir
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+variables:
+  battery_state: !input battery_state
+
+triggers:
+  - trigger: state
+    entity_id: !input battery_state
+    to: [low, critical]
+    id: low
+  - trigger: time
+    at: !input evening_time
+    id: evening
+
+conditions:
+  - condition: state
+    entity_id: !input battery_state
+    state: [low, critical]
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: >-
+      {{ '🪫 Batterie critique' if is_state(battery_state, 'critical') else '🔋 Batterie faible' }}
+      {{ '— toujours pas en charge' if trigger.id == 'evening' else '' }}
+    message: >-
+      {{ state_attr(battery_state, 'friendly_name') | replace(' État de la batterie', '') }} :
+      pense à mettre le collier en charge.
+
+mode: single

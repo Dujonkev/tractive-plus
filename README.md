@@ -141,6 +141,8 @@ cards:
 
 </details>
 
+**Autre carte : santé de la semaine.** Sommeil et objectif d'activité jour par jour sur 7 jours, rythmes au repos, aboiements et grattage. YAML : [`examples/carte-sante-semaine.yaml`](examples/carte-sante-semaine.yaml).
+
 <details>
 <summary>Variante complète avec la carte tierce Ultra Card</summary>
 
@@ -156,6 +158,9 @@ Une carte plus riche (activité, bien-être, traceur, historique) avec [`custom:
 | 🚧 **Alerte sortie de clôture virtuelle** | Notification quand l'animal quitte une clôture (délai anti-fausse alerte), et au retour si tu veux | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fsortie_cloture.yaml) |
 | 🌙 **Résumé santé du soir** | Chaque soir : objectif d'activité, sommeil, rythmes au repos, aboiements et grattage | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fresume_sante.yaml) |
 | 🚨 **Alerte santé** | Prévient dès qu'un indicateur sort de l'ordinaire ou qu'une alerte santé arrive | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Falerte_sante.yaml) |
+| 🔋 **Batterie du collier faible** | Prévient au passage à « Faible » ou « Critique », puis le soir si le collier n'est toujours pas en charge | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fbatterie_faible.yaml) |
+| 📅 **Abonnement bientôt expiré** | Prévient X jours avant la fin de l'abonnement, la veille, et s'il expire | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Ffin_abonnement.yaml) |
+| 🏠 **Alerte maison quand l'animal sort** | Sortie de clôture : notification avec bouton « Voir sur la carte », lumières qui clignotent ([Light Sync Plus](https://github.com/Dujonkev/light-sync-plus)) et message sur le [sac LED](https://github.com/Dujonkev/loy-backpack), chaque partie facultative | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Falerte_maison_sortie.yaml) |
 
 Après l'import : **Paramètres → Automatisations et scènes → Blueprints**, puis crée l'automatisation. Fichiers : [`blueprints/automation/tractive_plus/`](blueprints/automation/tractive_plus/).
 

@@ -1,0 +1,42 @@
+# Carte « Tractive Plus – Santé de la semaine » (cartes natives de Home Assistant uniquement).
+# Tableau de bord → ✏️ Modifier → + Ajouter une carte → Manuel, puis colle ce YAML.
+# Remplace « animaux_mon_chien » par le préfixe de tes entités (même convention que carte-dashboard.yaml).
+type: vertical-stack
+cards:
+  - type: heading
+    heading: ❤️ Santé de la semaine
+    heading_style: title
+  - type: statistics-graph
+    title: Sommeil et activité (7 jours)
+    days_to_show: 7
+    period: day
+    chart_type: bar
+    stat_types: [max]
+    entities:
+      - entity: sensor.animaux_mon_chien_sommeil_total
+        name: Sommeil (min)
+      - entity: sensor.animaux_mon_chien_progression_de_l_objectif
+        name: Objectif d'activité (%)
+  - type: history-graph
+    title: Indicateurs au repos (7 jours)
+    hours_to_show: 168
+    entities:
+      - entity: sensor.animaux_mon_chien_frequence_cardiaque_au_repos
+        name: Cœur
+      - entity: sensor.animaux_mon_chien_frequence_respiratoire_au_repos
+        name: Respiration
+      - entity: sensor.animaux_mon_chien_aboiements
+        name: Aboiements
+      - entity: sensor.animaux_mon_chien_demangeaisons
+        name: Grattage
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.animaux_mon_chien_alertes_sante_non_lues
+        name: Alertes santé
+        color: red
+      - type: tile
+        entity: sensor.animaux_mon_chien_derniere_synchronisation
+        name: Dernière synchro

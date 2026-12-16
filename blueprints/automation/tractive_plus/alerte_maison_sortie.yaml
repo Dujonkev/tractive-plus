@@ -1,0 +1,119 @@
+blueprint:
+  name: Tractive Plus – Alerte maison quand l'animal sort
+  description: >-
+    Quand ton animal quitte une clôture virtuelle : notification avec un bouton
+    « Voir sur la carte », lumières qui clignotent (Light Sync Plus) et message
+    sur le sac à dos LED (LOY SPACE). Lumières, sac et traceur sont facultatifs.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/alerte_maison_sortie.yaml
+  homeassistant:
+    min_version: 2025.2.0
+  input:
+    geofence:
+      name: Clôture virtuelle
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: binary_sensor
+              device_class: presence
+    delay:
+      name: Confirmer après
+      default:
+        minutes: 2
+      selector:
+        duration: {}
+    tracker:
+      name: Position de l'animal (facultatif)
+      description: Le device_tracker de l'animal (intégration Tractive officielle), pour le bouton « Voir sur la carte ».
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: device_tracker
+    notify_device:
+      name: Téléphone à prévenir
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    lights:
+      name: Lumières qui clignotent (facultatif, Light Sync Plus)
+      description: Laisse vide pour ne pas faire clignoter les lumières. Nécessite Light Sync Plus.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: light
+    light_color:
+      name: Couleur de l'alerte lumineuse
+      default: [255, 0, 0]
+      selector:
+        color_rgb: {}
+    backpack:
+      name: Écran du sac LED (facultatif)
+      description: Entité notify « Écran » du sac LOY SPACE. Laisse vide pour ne rien afficher.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: loy_backpack
+              domain: notify
+
+variables:
+  geofence: !input geofence
+  tracker: !input tracker
+  lights: !input lights
+  backpack: !input backpack
+  pet: "{{ state_attr(geofence, 'friendly_name') | regex_replace(' Zone .*$', '') }}"
+  lat: "{{ state_attr(tracker[0], 'latitude') if tracker | length > 0 else none }}"
+  lon: "{{ state_attr(tracker[0], 'longitude') if tracker | length > 0 else none }}"
+
+triggers:
+  - trigger: state
+    entity_id: !input geofence
+    from: "on"
+    to: "off"
+    for: !input delay
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "🚨 {{ pet }} est sorti !"
+    message: "{{ pet }} a quitté la clôture « {{ state_attr(geofence, 'friendly_name') }} »."
+    data:
+      priority: high
+      ttl: 0
+      actions: >-
+        {{ [{'action': 'URI', 'title': '🗺️ Voir sur la carte',
+             'uri': 'https://maps.google.com/?q=' ~ lat ~ ',' ~ lon}] if lat is not none else [] }}
+  - if:
+      - condition: template
+        value_template: "{{ lights | length > 0 }}"
+    then:
+      - action: light_sync_plus.alerte_lumineuse
+        continue_on_error: true
+        data:
+          couleur: !input light_color
+          clignotements: 5
+          lumieres: !input lights
+  - if:
+      - condition: template
+        value_template: "{{ backpack | length > 0 }}"
+    then:
+      - action: loy_backpack.afficher_texte
+        continue_on_error: true
+        target:
+          entity_id: !input backpack
+        data:
+          texte: "{{ pet | upper }} EST SORTI"
+          couleur: [255, 40, 40]
+          defilement: true
+          duree: 120
+
+mode: single
