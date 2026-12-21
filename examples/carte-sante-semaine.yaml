@@ -1,6 +1,6 @@
 # Carte « Tractive Plus – Santé de la semaine » (cartes natives de Home Assistant uniquement).
 # Tableau de bord → ✏️ Modifier → + Ajouter une carte → Manuel, puis colle ce YAML.
-# Remplace « animaux_mon_chien » par le préfixe de tes entités (même convention que carte-dashboard.yaml).
+# Remplace « mon_chien » par le nom de ton animal (tel qu'il apparaît dans les entités).
 type: vertical-stack
 cards:
   - type: heading
@@ -13,30 +13,30 @@ cards:
     chart_type: bar
     stat_types: [max]
     entities:
-      - entity: sensor.animaux_mon_chien_sommeil_total
+      - entity: sensor.mon_chien_sommeil_total
         name: Sommeil (min)
-      - entity: sensor.animaux_mon_chien_progression_de_l_objectif
+      - entity: sensor.mon_chien_progression_de_l_objectif_d_activite
         name: Objectif d'activité (%)
   - type: history-graph
     title: Indicateurs au repos (7 jours)
     hours_to_show: 168
     entities:
-      - entity: sensor.animaux_mon_chien_frequence_cardiaque_au_repos
+      - entity: sensor.mon_chien_frequence_cardiaque_au_repos
         name: Cœur
-      - entity: sensor.animaux_mon_chien_frequence_respiratoire_au_repos
+      - entity: sensor.mon_chien_frequence_respiratoire_au_repos
         name: Respiration
-      - entity: sensor.animaux_mon_chien_aboiements
+      - entity: sensor.mon_chien_aboiements
         name: Aboiements
-      - entity: sensor.animaux_mon_chien_demangeaisons
+      - entity: sensor.mon_chien_grattage
         name: Grattage
   - type: grid
     columns: 2
     square: false
     cards:
       - type: tile
-        entity: sensor.animaux_mon_chien_alertes_sante_non_lues
+        entity: sensor.mon_chien_alertes_sante
         name: Alertes santé
         color: red
       - type: tile
-        entity: sensor.animaux_mon_chien_derniere_synchronisation
+        entity: sensor.mon_chien_derniere_synchronisation_d_activite
         name: Dernière synchro

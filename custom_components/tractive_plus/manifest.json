@@ -9,6 +9,9 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Dujonkev/tractive-plus/issues",
+  "loggers": [
+    "custom_components.tractive_plus"
+  ],
   "requirements": [],
   "version": "0.6.1"
 }

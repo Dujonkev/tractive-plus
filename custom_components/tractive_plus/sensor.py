@@ -70,36 +70,164 @@ def _hour_value(distribution: Any) -> Any:
 
 def _sum_or_none(*values: Any) -> Any:
     """Somme des valeurs connues ; None si aucune n'est renseignee."""
-    known = [v for v in values if isinstance(v, (int, float))]
+    known = [v for v in values if not isinstance(v, bool) and isinstance(v, (int, float))]
     return sum(known) if known else None
 
 
+def _first_not_none(*values: Any) -> Any:
+    """Renvoie la premiere valeur non None (preserve 0)."""
+    for value in values:
+        if value is not None:
+            return value
+    return None
+
+
+def _subscription_days_remaining(d: dict[str, Any]) -> int | None:
+    """Jours restants avant la fin de l'abonnement (0 si expire)."""
+    end = _ts(d["subscription"].get("valid_to"))
+    if end is None:
+        return None
+    return max((end - dt_util.utcnow()).days, 0)
+
+
 def _settings(d: dict[str, Any]) -> dict[str, Any]:
-    return ((d.get("trackable") or {}).get("details") or {}).get(
-        "activity_settings"
-    ) or {}
+    return ((d.get("trackable") or {}).get("details") or {}).get("activity_settings") or {}
 
 
 # États bruts de l'API Tractive (« NORMAL », « KNOWN_WIFI »…) : exposés en
 # minuscules comme capteurs « enum », ce qui permet de les traduire. Une valeur
 # inconnue reste affichée telle quelle (ajoutée dynamiquement aux options).
 ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
-    "sensor_used": ("gps", "known_wifi", "wifi", "phone", "cell", "kwifi",),
-    "battery_state": ("full", "regular", "low", "critical", "charging",),
-    "state_reason": ("operational", "power_saving", "charging", "not_reporting", "system_startup", "system_shutdown_user", "system_shutdown_battery_low", "out_of_battery",),
-    "hw_status": ("ok", "error", "warning",),
-    "clip_mounted_state": ("mounted", "unmounted", "not_mounted", "unknown_state",),
-    "temperature_state": ("normal", "too_cold", "too_hot", "cold", "hot",),
-    "battery_save_mode": ("on", "off", "true", "false",),
-    "geofence_sensitivity": ("low", "medium", "high",),
-    "zone_type": ("power_saving", "geofence", "safe_zone",),
-    "subscription_status": ("active", "expired", "cancelled", "canceled", "paused", "pending", "trial",),
-    "subscription_plan": ("basic", "premium", "unlimited",),
-    "subscription_interval": ("monthly", "yearly", "annually", "biannually", "two_years", "five_years", "quarterly",),
-    "resting_heart_rate_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data",),
-    "resting_respiratory_rate_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data",),
-    "bark_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data", "infrequent", "occasional", "frequent", "very_frequent",),
-    "scratch_status": ("normal", "low", "high", "elevated", "very_high", "very_low", "insufficient_data", "no_data", "infrequent", "occasional", "frequent", "very_frequent",),
+    "sensor_used": (
+        "gps",
+        "known_wifi",
+        "wifi",
+        "phone",
+        "cell",
+        "kwifi",
+    ),
+    "battery_state": (
+        "full",
+        "regular",
+        "low",
+        "critical",
+        "charging",
+    ),
+    "state_reason": (
+        "operational",
+        "power_saving",
+        "charging",
+        "not_reporting",
+        "system_startup",
+        "system_shutdown_user",
+        "system_shutdown_battery_low",
+        "out_of_battery",
+    ),
+    "hw_status": (
+        "ok",
+        "error",
+        "warning",
+    ),
+    "clip_mounted_state": (
+        "mounted",
+        "unmounted",
+        "not_mounted",
+        "unknown_state",
+    ),
+    "temperature_state": (
+        "normal",
+        "too_cold",
+        "too_hot",
+        "cold",
+        "hot",
+    ),
+    "battery_save_mode": (
+        "on",
+        "off",
+        "true",
+        "false",
+    ),
+    "geofence_sensitivity": (
+        "low",
+        "medium",
+        "high",
+    ),
+    "zone_type": (
+        "power_saving",
+        "geofence",
+        "safe_zone",
+    ),
+    "subscription_status": (
+        "active",
+        "expired",
+        "cancelled",
+        "canceled",
+        "paused",
+        "pending",
+        "trial",
+    ),
+    "subscription_plan": (
+        "basic",
+        "premium",
+        "unlimited",
+    ),
+    "subscription_interval": (
+        "monthly",
+        "yearly",
+        "annually",
+        "biannually",
+        "two_years",
+        "five_years",
+        "quarterly",
+    ),
+    "resting_heart_rate_status": (
+        "normal",
+        "low",
+        "high",
+        "elevated",
+        "very_high",
+        "very_low",
+        "insufficient_data",
+        "no_data",
+    ),
+    "resting_respiratory_rate_status": (
+        "normal",
+        "low",
+        "high",
+        "elevated",
+        "very_high",
+        "very_low",
+        "insufficient_data",
+        "no_data",
+    ),
+    "bark_status": (
+        "normal",
+        "low",
+        "high",
+        "elevated",
+        "very_high",
+        "very_low",
+        "insufficient_data",
+        "no_data",
+        "infrequent",
+        "occasional",
+        "frequent",
+        "very_frequent",
+    ),
+    "scratch_status": (
+        "normal",
+        "low",
+        "high",
+        "elevated",
+        "very_high",
+        "very_low",
+        "insufficient_data",
+        "no_data",
+        "infrequent",
+        "occasional",
+        "frequent",
+        "very_frequent",
+    ),
 }
 
 
@@ -121,9 +249,7 @@ class TPSensorDescription(SensorEntityDescription):
 
 
 def _psz_name(d: dict[str, Any]) -> Any:
-    zid = d["pos"].get("power_saving_zone_id") or d["details"].get(
-        "power_saving_zone_id"
-    )
+    zid = d["pos"].get("power_saving_zone_id") or d["details"].get("power_saving_zone_id")
     zone = (d.get("psz") or {}).get(zid) or {}
     return zone.get("name")
 
@@ -143,7 +269,9 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         native_unit_of_measurement=UnitOfLength.METERS,
         device_class=SensorDeviceClass.DISTANCE,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda d: d["pos"].get("pos_uncertainty") or d["pos"].get("accuracy"),
+        value_fn=lambda d: _first_not_none(
+            d["pos"].get("pos_uncertainty"), d["pos"].get("accuracy")
+        ),
     ),
     TPSensorDescription(
         key="sensor_used",
@@ -268,6 +396,14 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         value_fn=lambda d: _ts(d["subscription"].get("valid_to")),
     ),
     TPSensorDescription(
+        key="subscription_days_remaining",
+        translation_key="subscription_days_remaining",
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_subscription_days_remaining,
+    ),
+    TPSensorDescription(
         key="subscription_plan",
         translation_key="subscription_plan",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -278,6 +414,17 @@ TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="subscription_interval",
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d["subscription"].get("billing_interval"),
+    ),
+)
+
+STANDALONE_TRACKER_SENSORS: tuple[TPSensorDescription, ...] = (
+    TPSensorDescription(
+        key="battery_level",
+        translation_key="battery_level",
+        native_unit_of_measurement=PERCENTAGE,
+        device_class=SensorDeviceClass.BATTERY,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: d["hw"].get("battery_level"),
     ),
 )
 
@@ -293,9 +440,7 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         key="resting_respiratory_rate_status",
         translation_key="resting_respiratory_rate_status",
         value_fn=lambda d: _ov(d, "restingRespiratoryRate", "status"),
-        attrs_fn=lambda d: {
-            "day_offset": _ov(d, "restingRespiratoryRate", "dayOffset")
-        },
+        attrs_fn=lambda d: {"day_offset": _ov(d, "restingRespiratoryRate", "dayOffset")},
     ),
     TPSensorDescription(
         key="bark_status",
@@ -320,32 +465,74 @@ PET_SENSORS: tuple[TPSensorDescription, ...] = (
         translation_key="activity_goal_progress",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda d: round(
-            100
-            * (_ov(d, "activity", "minutesActive") or 0)
-            / _ov(d, "activity", "minutesGoal")
-        )
-        if _ov(d, "activity", "minutesGoal")
-        else None,
+        value_fn=lambda d: (
+            round(
+                100 * (_ov(d, "activity", "minutesActive") or 0) / _ov(d, "activity", "minutesGoal")
+            )
+            if _ov(d, "activity", "minutesGoal")
+            else None
+        ),
+    ),
+    TPSensorDescription(
+        key="activity_active_minutes",
+        translation_key="activity_active_minutes",
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: _ov(d, "activity", "minutesActive"),
+    ),
+    TPSensorDescription(
+        key="activity_goal_minutes",
+        translation_key="activity_goal_minutes",
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: _ov(d, "activity", "minutesGoal"),
     ),
     TPSensorDescription(
         key="sleep_total",
         translation_key="sleep_total",
         native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: _sum_or_none(
             _ov(d, "sleep", "minutesDaySleep"), _ov(d, "sleep", "minutesNightSleep")
         ),
     ),
     TPSensorDescription(
+        key="sleep_day",
+        translation_key="sleep_day",
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: _ov(d, "sleep", "minutesDaySleep"),
+    ),
+    TPSensorDescription(
+        key="sleep_night",
+        translation_key="sleep_night",
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: _ov(d, "sleep", "minutesNightSleep"),
+    ),
+    TPSensorDescription(
+        key="sleep_disturbances",
+        translation_key="sleep_disturbances",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda d: _first_not_none(
+            _ov(d, "sleep", "disturbances"),
+            _ov(d, "sleep", "sleepDisturbances"),
+            _ov(d, "sleep", "disturbanceCount"),
+        ),
+    ),
+    TPSensorDescription(
         key="activity_current_hour",
         translation_key="activity_current_hour",
         native_unit_of_measurement=UnitOfTime.MINUTES,
+        device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: _hour_value(_ov(d, "activity", "hourlyDistribution")),
-        attrs_fn=lambda d: {
-            "hourly_distribution": _ov(d, "activity", "hourlyDistribution")
-        },
+        attrs_fn=lambda d: {"hourly_distribution": _ov(d, "activity", "hourlyDistribution")},
     ),
     TPSensorDescription(
         key="activity_synced_at",
@@ -378,10 +565,13 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
 
     def _build(kind: str, obj_id: str) -> list[TractivePlusSensor]:
-        descriptions = TRACKER_SENSORS if kind == "trackers" else PET_SENSORS
-        return [
-            TractivePlusSensor(coordinator, kind, obj_id, desc) for desc in descriptions
-        ]
+        if kind == "trackers":
+            descriptions = TRACKER_SENSORS
+            if coordinator.enable_standalone:
+                descriptions = (*descriptions, *STANDALONE_TRACKER_SENSORS)
+        else:
+            descriptions = PET_SENSORS
+        return [TractivePlusSensor(coordinator, kind, obj_id, desc) for desc in descriptions]
 
     async_add_new_objects(entry, coordinator, async_add_entities, _build)
 

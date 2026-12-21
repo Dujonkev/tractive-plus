@@ -15,7 +15,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Dujonkev/tractive-plus" alt="Licence MIT"></a>
 </p>
 
-L'intégration officielle **Tractive** n'expose qu'une petite partie des données de l'API : position, batterie et quelques compteurs d'activité. **Tractive Plus** la complète avec sa propre session (les deux fonctionnent côte à côte) et publie **35 capteurs**, **4 capteurs binaires** et un capteur par clôture virtuelle, en français et en anglais.
+L'intégration officielle **Tractive** n'expose qu'une petite partie des données de l'API : position, batterie et quelques compteurs d'activité. **Tractive Plus** la complète avec sa propre session (les deux fonctionnent côte à côte — ou en mode autonome via les options) et publie **41 capteurs**, **5 capteurs binaires**, **3 interrupteurs de commande** (suivi en direct, LED, buzzer), la **photo de profil** de l'animal, les **événements de clôture virtuelle** et un capteur par clôture, en français et en anglais.
 
 <p align="center"><img src="docs/apercu.png" alt="Aperçu" width="900"></p>
 
@@ -57,17 +57,25 @@ Chaque traceur apparaît comme un appareil **Tractive Plus** portant le nom de l
 |---|---|
 | 📡 **Traceur** (16 capteurs) | Altitude, précision et source de la position (GPS / LTE / Wi-Fi), heure de la dernière position, vitesse, cap, état de la batterie, raison de l'état, statut et dernier rapport matériel, clip, température, firmware, édition matérielle, mode économie de batterie, sensibilité des clôtures |
 | 🏠 **Zone d'économie d'énergie** (4 capteurs) | Zone active, type de zone prioritaire, entrée dans la zone, dernière détection |
-| 💳 **Abonnement** (4 capteurs) | Statut, date de fin, formule, périodicité |
-| ❤️ **Santé et activité de l'animal** (11 capteurs) | Rythme cardiaque et respiratoire au repos, aboiements, grattage, alertes santé, objectif d'activité, sommeil total, activité de l'heure, dernière synchronisation, objectifs de distance et de points |
-| ✅ **Capteurs binaires** (4) | Dans une zone d'économie d'énergie, assurance active, abonnement reconductible, phase de séparation |
-| 🗺️ **Clôtures virtuelles** | Un capteur de présence par clôture (« Zone Jardin »…), ajouté automatiquement quand tu en crées une dans l'appli Tractive |
+| 💳 **Abonnement** (5 capteurs) | Statut, date de fin, jours restants, formule, périodicité |
+| ❤️ **Santé et activité de l'animal** (16 capteurs) | Rythme cardiaque et respiratoire au repos, aboiements, grattage, alertes santé, progression d'objectif, minutes actives, objectif quotidien d'activité, sommeil total / jour / nuit, perturbations du sommeil, activité de l'heure, dernière synchronisation, objectifs de distance et de points |
+| ✅ **Capteurs binaires** (5) | Dans une zone d'économie d'énergie, mode économie de batterie, assurance active, abonnement reconductible, phase de séparation |
+| 🎛️ **Commandes** (3 interrupteurs) | Suivi en direct (`live_tracking`), LED (`led_control`), Buzzer (`buzzer_control`) |
+| 🖼️ **Photo de l'animal** (1 entité image) | Photo de profil de l'animal (mise en cache automatiquement) |
+| 🗺️ **Clôtures virtuelles** | Un capteur de présence par clôture (« Zone Jardin »…), renommé et nettoyé automatiquement, plus une entité **événement** (`entered` / `exited`) par traceur |
+| 🧭 **Mode autonome** *(optionnel)* | `device_tracker` GPS et capteur de batterie (%) activables dans les options pour fonctionner sans l'intégration Tractive officielle |
 
 Les états de l'API (« NORMAL », « KNOWN_WIFI »…) sont traduits (« Normal », « Wi-Fi connu »…). Tous les champs ne sont pas fournis par tous les modèles de traceur ni par tous les abonnements : certains capteurs peuvent rester indisponibles.
 
 ## ⚙️ Configuration
 
-L'intégration demande l'e-mail et le mot de passe Tractive. Les données sont rafraîchies **toutes les 2 minutes**; la santé et l'abonnement, plus lents, sont interrogés moins souvent.
+L'intégration demande l'e-mail et le mot de passe Tractive. Les données sont rafraîchies **toutes les 2 minutes** par défaut ; les données lentes (détails, abonnement, zones) sont interrogées moins souvent.
 
+- **Options** (**Paramètres → Appareils et services → Tractive Plus → Configurer**) :
+  - **Intervalle de rafraîchissement** : de 60 à 600 secondes (120 s par défaut).
+  - **Multiplicateur lent** : nombre de cycles rapides entre deux rafraîchissements lents (15 par défaut).
+  - **Suivi santé (APS)** : active ou désactive les appels à l'API APS (activé par défaut).
+  - **Entités autonomes** : ajoute un `device_tracker` GPS et un capteur de batterie (%) pour utiliser Tractive Plus sans l'intégration Tractive officielle (désactivé par défaut).
 - **Mot de passe changé** : Home Assistant propose de le ressaisir (réauthentification).
 - **Changer d'identifiants sans tout supprimer** : **Paramètres → Appareils et services → Tractive Plus → ⋮ → Reconfigurer** (le compte Tractive doit rester le même).
 - **Nouvel animal** : il apparaît sans recharger l'intégration. Un traceur retiré passe « indisponible » et son appareil peut être supprimé.
@@ -86,8 +94,7 @@ Uniquement des cartes natives de Home Assistant : rien à installer. Tableau de 
 
 ```yaml
 # Carte « Tractive Plus » prête à l'emploi (cartes natives de Home Assistant uniquement).
-# Remplace « mon_chien » par le nom de ton animal et « tracker_xxxxxxxx » par celui
-# de ton tracker (tels qu'ils apparaissent dans les entités).
+# Remplace « mon_chien » par le nom de ton animal (tel qu'il apparaît dans les entités).
 type: vertical-stack
 cards:
   - type: heading
@@ -95,13 +102,13 @@ cards:
     icon: mdi:dog-side
     badges:
       - type: entity
-        entity: sensor.animaux_tracker_xxxxxxxx_etat_de_la_batterie
+        entity: sensor.mon_chien_etat_de_la_batterie
         show_state: true
       - type: entity
-        entity: binary_sensor.animaux_tracker_xxxxxxxx_dans_la_zone_d_economie_d_energie
+        entity: binary_sensor.mon_chien_dans_une_zone_d_economie_d_energie
         show_state: true
   - type: gauge
-    entity: sensor.animaux_mon_chien_progression_de_l_objectif
+    entity: sensor.mon_chien_progression_de_l_objectif_d_activite
     name: Objectif d'activité du jour
     min: 0
     max: 100
@@ -112,36 +119,44 @@ cards:
   - type: glance
     columns: 3
     entities:
-      - entity: sensor.animaux_mon_chien_sommeil_total
+      - entity: sensor.mon_chien_sommeil_total
         name: Sommeil
-      - entity: sensor.animaux_mon_chien_frequence_cardiaque_au_repos
+      - entity: sensor.mon_chien_frequence_cardiaque_au_repos
         name: Cœur
-      - entity: sensor.animaux_mon_chien_frequence_respiratoire_au_repos
+      - entity: sensor.mon_chien_frequence_respiratoire_au_repos
         name: Respiration
-      - entity: sensor.animaux_mon_chien_aboiements
+      - entity: sensor.mon_chien_aboiements
         name: Aboiements
-      - entity: sensor.animaux_mon_chien_demangeaisons
+      - entity: sensor.mon_chien_grattage
         name: Grattage
-      - entity: sensor.animaux_mon_chien_alertes_sante_non_lues
+      - entity: sensor.mon_chien_alertes_sante
         name: Alertes
   - type: entities
-    title: Tracker
+    title: Traceur
     entities:
-      - entity: sensor.animaux_tracker_xxxxxxxx_zone_d_economie_d_energie
+      - entity: sensor.mon_chien_zone_d_economie_d_energie
         name: Zone
-      - entity: sensor.animaux_tracker_xxxxxxxx_derniere_position
+      - entity: sensor.mon_chien_derniere_position
         name: Dernière position
         format: relative
-      - entity: sensor.animaux_tracker_xxxxxxxx_source_de_position
+      - entity: sensor.mon_chien_source_de_position
         name: Source
-      - entity: sensor.animaux_tracker_xxxxxxxx_fin_d_abonnement
+      - entity: sensor.mon_chien_fin_d_abonnement
         name: Fin d'abonnement
         format: date
+      - entity: switch.mon_chien_suivi_en_direct
+        name: Suivi en direct
+      - entity: switch.mon_chien_led
+        name: LED
+      - entity: switch.mon_chien_buzzer
+        name: Buzzer
 ```
 
 </details>
 
-**Autre carte : santé de la semaine.** Sommeil et objectif d'activité jour par jour sur 7 jours, rythmes au repos, aboiements et grattage. YAML : [`examples/carte-sante-semaine.yaml`](examples/carte-sante-semaine.yaml).
+**Autres cartes prêtes à l'emploi :**
+- **Santé de la semaine** : sommeil et objectif d'activité jour par jour sur 7 jours, rythmes au repos, aboiements et grattage. YAML : [`examples/carte-sante-semaine.yaml`](examples/carte-sante-semaine.yaml).
+- **Activité sur 24 heures** : répartition heure par heure (`hourly_distribution`) avec ApexCharts ou carte Markdown native. YAML : [`examples/carte-activite-24h.yaml`](examples/carte-activite-24h.yaml).
 
 <details>
 <summary>Variante complète avec la carte tierce Ultra Card</summary>
@@ -161,6 +176,7 @@ Une carte plus riche (activité, bien-être, traceur, historique) avec [`custom:
 | 🔋 **Batterie du collier faible** | Prévient au passage à « Faible » ou « Critique », puis le soir si le collier n'est toujours pas en charge | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fbatterie_faible.yaml) |
 | 📅 **Abonnement bientôt expiré** | Prévient X jours avant la fin de l'abonnement, la veille, et s'il expire | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Ffin_abonnement.yaml) |
 | 🏠 **Alerte maison quand l'animal sort** | Sortie de clôture : notification avec bouton « Voir sur la carte », lumières qui clignotent ([Light Sync Plus](https://github.com/Dujonkev/light-sync-plus)) et message sur le [sac LED](https://github.com/Dujonkev/loy-backpack), chaque partie facultative | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Falerte_maison_sortie.yaml) |
+| 📡 **Collier hors ligne ou détaché** | Prévient si le traceur ne répond plus ou si le clip du collier est détaché (avec délai de confirmation) | [![Importer](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FDujonkev%2Ftractive-plus%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Ftractive_plus%2Fcollier_hors_ligne.yaml) |
 
 Après l'import : **Paramètres → Automatisations et scènes → Blueprints**, puis crée l'automatisation. Fichiers : [`blueprints/automation/tractive_plus/`](blueprints/automation/tractive_plus/).
 
@@ -228,6 +244,6 @@ Projet personnel, non affilié à Tractive GmbH ni à Home Assistant. « Tractiv
 
 ## 🇬🇧 English
 
-**Tractive Plus** complements the official Tractive integration for Home Assistant. It signs in to your Tractive account with its own session (both integrations can run side by side) and adds 35 sensors, 4 binary sensors and one presence sensor per virtual fence: tracker telemetry, hardware status, power-saving zones, subscription, health and activity data, plus a `probe` action to explore the API. Entities are translated into English and French.
+**Tractive Plus** complements (or optionally replaces, via standalone mode) the official Tractive integration for Home Assistant. It signs in to your Tractive account with its own session and exposes 41 sensors (plus optional battery %), 5 binary sensors, 3 control switches (Live Tracking, LED, Buzzer), pet profile photo (`image`), virtual fence `event` and presence entities, an optional GPS `device_tracker`, configurable polling options, and a `probe` action to explore the API. Entities are translated into English and French.
 
 Install it from the Home Assistant Marketplace (**Settings → Marketplace**, search for *Tractive Plus*), restart Home Assistant, then add **Tractive Plus** from **Settings → Devices & services** and enter your Tractive email and password. Credentials can later be changed with **⋮ → Reconfigure**. Requires Home Assistant 2025.2 or newer.

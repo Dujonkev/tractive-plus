@@ -1,0 +1,79 @@
+blueprint:
+  name: Tractive Plus – Collier hors ligne ou détaché
+  description: >-
+    Prévient quand le traceur Tractive ne répond plus (batterie vide, perte de
+    signal ou arrêt) ou quand le clip du collier est détecté comme détaché.
+  domain: automation
+  author: Dujonkev
+  source_url: https://github.com/Dujonkev/tractive-plus/blob/main/blueprints/automation/tractive_plus/collier_hors_ligne.yaml
+  homeassistant:
+    min_version: 2025.2.0
+  input:
+    state_reason:
+      name: Capteur « Raison de l'état »
+      description: Capteur créé par Tractive Plus (sensor.<animal>_raison_de_l_etat).
+      selector:
+        entity:
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    clip_state:
+      name: Capteur « État du clip » (facultatif)
+      description: Laisse vide si ton modèle de traceur ne remonte pas l'état du clip.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: tractive_plus
+              domain: sensor
+    delay:
+      name: Confirmer après
+      description: Délai avant notification pour éviter les coupures brèves.
+      default:
+        minutes: 10
+      selector:
+        duration: {}
+    notify_device:
+      name: Téléphone à prévenir
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+variables:
+  state_reason: !input state_reason
+  pet_name: "{{ state_attr(state_reason, 'friendly_name') | replace(\" Raison de l'état\", '') }}"
+
+triggers:
+  - trigger: state
+    entity_id: !input state_reason
+    to:
+      - not_reporting
+      - out_of_battery
+      - system_shutdown_battery_low
+    for: !input delay
+    id: offline
+  - trigger: state
+    entity_id: !input clip_state
+    to:
+      - unmounted
+      - not_mounted
+    for: !input delay
+    id: unmounted
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: >-
+      {{ '📎 Collier détaché' if trigger.id == 'unmounted' else '📡 Collier hors ligne' }}
+    message: >-
+      {% if trigger.id == 'unmounted' %}
+      Le clip du traceur de {{ pet_name }} semble détaché ({{ state_translated(trigger.entity_id) }}).
+      {% else %}
+      Le traceur de {{ pet_name }} ne remonte plus de données ({{ state_translated(state_reason) }}).
+      {% endif %}
+
+mode: queued
+max: 5

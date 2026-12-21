@@ -18,16 +18,12 @@ class TractivePlusEntity(CoordinatorEntity[TractivePlusCoordinator]):
 
     _attr_has_entity_name = True
 
-    def __init__(
-        self, coordinator: TractivePlusCoordinator, kind: str, obj_id: str
-    ) -> None:
+    def __init__(self, coordinator: TractivePlusCoordinator, kind: str, obj_id: str) -> None:
         """Initialise l'entite."""
         super().__init__(coordinator)
         self._kind = kind
         self._obj_id = obj_id
-        tracker_id = (
-            obj_id if kind == "trackers" else coordinator.pet_tracker_id(obj_id)
-        )
+        tracker_id = obj_id if kind == "trackers" else coordinator.pet_tracker_id(obj_id)
         if tracker_id:
             self._attr_device_info = coordinator.device_info(tracker_id)
 

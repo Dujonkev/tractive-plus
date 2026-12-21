@@ -1,0 +1,54 @@
+# Carte « Tractive Plus – Activité sur 24 heures »
+# Visualise l'attribut `hourly_distribution` du capteur d'activité de l'heure en cours.
+# Remplace « mon_chien » par le nom de ton animal (tel qu'il apparaît dans les entités).
+#
+# Variante 1 : Graphique en barres avec custom:apexcharts-card (disponible sur HACS).
+# Variante 2 (en bas, en commentaire) : Carte Markdown native sans aucune carte tierce.
+type: custom:apexcharts-card
+header:
+  show: true
+  title: 🐾 Activité heure par heure (24 h)
+  show_states: true
+graph_span: 24h
+span:
+  start: day
+apex_config:
+  chart:
+    height: 220
+  xaxis:
+    labels:
+      format: HH'h'
+  yaxis:
+    min: 0
+    max: 60
+    title:
+      text: Minutes
+series:
+  - entity: sensor.mon_chien_activite_de_l_heure_en_cours
+    name: Activité
+    type: column
+    color: "#ff9800"
+    data_generator: |
+      const dist = entity.attributes.hourly_distribution || [];
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      return dist.map((minutes, hour) => [
+        start.getTime() + hour * 3600 * 1000,
+        Number(minutes) || 0,
+      ]);
+
+# --- Variante native (sans custom:apexcharts-card) ---
+# type: markdown
+# title: 🐾 Activité heure par heure (24 h)
+# content: |
+#   {% set dist = state_attr('sensor.mon_chien_activite_de_l_heure_en_cours', 'hourly_distribution') or [] %}
+#   {% if dist | length == 0 %}
+#   Aucune donnée d'activité horaire disponible pour le moment.
+#   {% else %}
+#   | Heure | Minutes | Répartition |
+#   |---:|---:|---|
+#   {% for m in dist -%}
+#   {% set bars = (m | int(0) // 5) -%}
+#   | {{ '%02d' | format(loop.index0) }}h | {{ m | int(0) }} min | {{ '🟧' * bars if bars > 0 else '·' }} |
+#   {% endfor %}
+#   {% endif %}
