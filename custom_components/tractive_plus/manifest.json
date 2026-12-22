@@ -13,5 +13,5 @@
     "custom_components.tractive_plus"
   ],
   "requirements": [],
-  "version": "0.6.1"
+  "version": "0.7.0"
 }

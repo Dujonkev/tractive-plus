@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.7.0
+
+- **Nouvelles entités** : traceur GPS, photo de l'animal, événement de clôture, interrupteurs suivi en direct, mode économie de batterie, LED et buzzer.
+- **Nouveaux capteurs** : batterie, temps d'activité et objectif quotidien, sommeil de jour et de nuit, perturbations du sommeil, jours restants d'abonnement.
+- **Options** de l'intégration.
+- Une clôture renommée dans Tractive affiche bien son nouveau nom ; une clôture supprimée est retirée (pas en cas de panne passagère).
+- Diagnostics : Wi-Fi, adresses MAC, IMEI, facturation et géométrie des zones masqués.
+- Cartes d'exemple : activité 24 h, santé de la semaine et tableau de bord complet (Ultra Card).
+
 ## 0.6.1
 
 - **API plus robuste** : un jeton refusé n'est redemandé qu'une fois, les réponses
