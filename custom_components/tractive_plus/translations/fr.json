@@ -315,6 +315,9 @@
       },
       "daily_points_goal": {
         "name": "Objectif quotidien de points"
+      },
+      "home_distance": {
+        "name": "Distance de la maison"
       }
     },
     "binary_sensor": {

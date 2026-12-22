@@ -18,6 +18,7 @@ from homeassistant.helpers.typing import ConfigType
 from .api import TractivePlusError
 from .const import DOMAIN, MAX_PROBE_BINARY_BYTES
 from .coordinator import TractivePlusCoordinator
+from .frontend import async_register_card
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -42,7 +43,8 @@ PROBE_SCHEMA = vol.Schema(
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Enregistre le service probe (reserve aux administrateurs)."""
+    """Enregistre le service probe (reserve aux administrateurs) et la carte."""
+    await async_register_card(hass)
 
     async def _probe(call: ServiceCall) -> dict[str, Any]:
         """Interroge un endpoint Tractive et renvoie la reponse (jamais journalisee)."""

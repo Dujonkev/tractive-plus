@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+import math
 import re
 from dataclasses import dataclass
 from datetime import datetime
@@ -25,6 +26,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
+from homeassistant.util.location import distance
 
 from . import TractivePlusConfigEntry
 from .coordinator import TractivePlusCoordinator
@@ -564,14 +566,19 @@ async def async_setup_entry(
     """Ajoute les capteurs Tractive Plus (y compris pour un nouvel animal)."""
     coordinator = entry.runtime_data
 
-    def _build(kind: str, obj_id: str) -> list[TractivePlusSensor]:
+    def _build(kind: str, obj_id: str) -> list[SensorEntity]:
+        extra: list[SensorEntity] = []
         if kind == "trackers":
+            extra.append(TractivePlusHomeDistanceSensor(coordinator, obj_id))
             descriptions = TRACKER_SENSORS
             if coordinator.enable_standalone:
                 descriptions = (*descriptions, *STANDALONE_TRACKER_SENSORS)
         else:
             descriptions = PET_SENSORS
-        return [TractivePlusSensor(coordinator, kind, obj_id, desc) for desc in descriptions]
+        return [
+            *(TractivePlusSensor(coordinator, kind, obj_id, desc) for desc in descriptions),
+            *extra,
+        ]
 
     async_add_new_objects(entry, coordinator, async_add_entities, _build)
 
@@ -624,3 +631,59 @@ class TractivePlusSensor(TractivePlusEntity, SensorEntity):
             return self.entity_description.attrs_fn(self._obj)
         except (KeyError, TypeError, ValueError):
             return None
+
+
+COMPASS = ("n", "ne", "e", "se", "s", "sw", "w", "nw")
+
+
+def _bearing(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Cap (0-360°) du premier point vers le second."""
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    delta = math.radians(lon2 - lon1)
+    y = math.sin(delta) * math.cos(phi2)
+    x = math.cos(phi1) * math.sin(phi2) - math.sin(phi1) * math.cos(phi2) * math.cos(delta)
+    return math.degrees(math.atan2(y, x)) % 360
+
+
+class TractivePlusHomeDistanceSensor(TractivePlusEntity, SensorEntity):
+    """Distance entre l'animal et la maison (position de Home Assistant)."""
+
+    _attr_translation_key = "home_distance"
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_native_unit_of_measurement = UnitOfLength.METERS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: TractivePlusCoordinator, tracker_id: str) -> None:
+        """Initialise le capteur."""
+        super().__init__(coordinator, "trackers", tracker_id)
+        self._attr_unique_id = f"{tracker_id}_plus_home_distance"
+
+    @property
+    def _position(self) -> tuple[float, float] | None:
+        latlong = (self._obj.get("pos") or {}).get("latlong")
+        if (
+            isinstance(latlong, list)
+            and len(latlong) >= 2
+            and all(isinstance(v, (int, float)) for v in latlong[:2])
+        ):
+            return float(latlong[0]), float(latlong[1])
+        return None
+
+    @property
+    def native_value(self) -> int | None:
+        """Distance à vol d'oiseau, en mètres."""
+        if (position := self._position) is None:
+            return None
+        home = self.hass.config
+        meters = distance(home.latitude, home.longitude, *position)
+        return None if meters is None else round(meters)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Direction à prendre depuis la maison."""
+        if (position := self._position) is None:
+            return None
+        home = self.hass.config
+        bearing = _bearing(home.latitude, home.longitude, *position)
+        return {"bearing": round(bearing), "direction": COMPASS[round(bearing / 45) % 8]}

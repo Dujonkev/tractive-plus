@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.8.0
+
+- **Carte Lovelace dédiée `custom:tractive-plus-card`**, chargée automatiquement : photo, distance de la maison, activité heure par heure, sommeil, santé, et boutons suivi en direct, lumière et son.
+- **Nouveau capteur « Distance de la maison »** : distance en mètres, avec la direction (nord, sud-est…) en attribut.
+
 ## 0.7.0
 
 - **Nouvelles entités** : traceur GPS, photo de l'animal, événement de clôture, interrupteurs suivi en direct, mode économie de batterie, LED et buzzer.
