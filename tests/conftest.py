@@ -47,7 +47,14 @@ def fake_responses() -> dict[str, Any]:
         "geofence/gf1": {"name": "Jardin", "entered_at": 1700000000, "active": True},
         f"tracker/{TRACKER_ID}/power_saving_zones": [{"_id": "psz1"}],
         "power_saving_zone/psz1": {"name": "Maison"},
-        f"device_hw_report/{TRACKER_ID}/": {"hw_status": "OK", "time": 1700000000},
+        f"device_hw_report/{TRACKER_ID}/": {
+            "hw_status": "OK",
+            "time": 1700000000,
+            "battery_level": 82,
+            "live_tracking": {"active": False},
+            "led_control": {"active": False},
+            "buzzer_control": {"active": False},
+        },
         f"device_pos_report/{TRACKER_ID}": {
             "altitude": 12,
             "speed": 1.5,
@@ -80,7 +87,7 @@ def responses() -> dict[str, Any]:
 def mock_api(responses: dict[str, Any]) -> Generator[dict[str, Any]]:
     """Remplace les appels reseau de TractivePlusApi."""
 
-    async def _request(self, uri: str, aps: bool = False) -> Any:
+    async def _request(self, uri: str, aps: bool = False, *, max_bytes: int | None = None) -> Any:
         self._build_url(APS_API_URL if aps else API_URL, uri)  # validation
         key = f"aps:{uri}" if aps else uri
         if key not in responses:
@@ -91,12 +98,8 @@ def mock_api(responses: dict[str, Any]) -> Generator[dict[str, Any]]:
         return USER_ID
 
     with (
-        patch(
-            "custom_components.tractive_plus.api.TractivePlusApi.request", _request
-        ),
-        patch(
-            "custom_components.tractive_plus.api.TractivePlusApi.user_id", _user_id
-        ),
+        patch("custom_components.tractive_plus.api.TractivePlusApi.request", _request),
+        patch("custom_components.tractive_plus.api.TractivePlusApi.user_id", _user_id),
     ):
         yield responses
 

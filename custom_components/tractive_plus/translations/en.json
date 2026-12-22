@@ -38,6 +38,26 @@
       "reconfigure_successful": "Configuration updated."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tractive Plus options",
+        "description": "Configure polling intervals and optional features.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "slow_multiplier": "Slow refresh multiplier",
+          "enable_health": "Enable health & wellness polling (APS)",
+          "enable_standalone_entities": "Enable standalone entities (GPS tracker & battery %)"
+        },
+        "data_description": {
+          "scan_interval": "How often fast tracker and health endpoints are polled (60 to 600 seconds).",
+          "slow_multiplier": "Number of fast cycles between slow refreshes (tracker details, subscription, zones).",
+          "enable_health": "Polls the Tractive APS API for sleep, activity, heart/respiratory rate, barking, and scratching.",
+          "enable_standalone_entities": "Adds a GPS device_tracker and a battery percentage sensor so Tractive Plus can be used without the official Tractive integration."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "altitude": {
@@ -174,6 +194,9 @@
       "subscription_end": {
         "name": "Subscription end"
       },
+      "subscription_days_remaining": {
+        "name": "Subscription days remaining"
+      },
       "subscription_plan": {
         "name": "Subscription plan",
         "state": {
@@ -193,6 +216,9 @@
           "five_years": "Every 5 years",
           "quarterly": "Quarterly"
         }
+      },
+      "battery_level": {
+        "name": "Battery"
       },
       "resting_heart_rate_status": {
         "name": "Resting heart rate",
@@ -260,8 +286,23 @@
       "activity_goal_progress": {
         "name": "Activity goal progress"
       },
+      "activity_active_minutes": {
+        "name": "Active minutes"
+      },
+      "activity_goal_minutes": {
+        "name": "Daily activity goal"
+      },
       "sleep_total": {
         "name": "Total sleep"
+      },
+      "sleep_day": {
+        "name": "Day sleep"
+      },
+      "sleep_night": {
+        "name": "Night sleep"
+      },
+      "sleep_disturbances": {
+        "name": "Sleep disturbances"
       },
       "activity_current_hour": {
         "name": "Current hour activity"
@@ -280,6 +321,9 @@
       "in_power_saving_zone": {
         "name": "In power saving zone"
       },
+      "battery_save_mode": {
+        "name": "Battery save mode"
+      },
       "insurance_active": {
         "name": "Insurance active"
       },
@@ -291,6 +335,36 @@
       },
       "geofence": {
         "name": "Zone {name}"
+      }
+    },
+    "switch": {
+      "live_tracking": {
+        "name": "Live tracking"
+      },
+      "led_control": {
+        "name": "LED"
+      },
+      "buzzer_control": {
+        "name": "Buzzer"
+      }
+    },
+    "event": {
+      "geofence_event": {
+        "name": "Geofence event",
+        "state": {
+          "entered": "Entered",
+          "exited": "Exited"
+        }
+      }
+    },
+    "image": {
+      "pet_photo": {
+        "name": "Pet photo"
+      }
+    },
+    "device_tracker": {
+      "tracker": {
+        "name": "Tracker"
       }
     }
   },
@@ -320,6 +394,12 @@
     },
     "probe_failed": {
       "message": "Calling the Tractive endpoint \"{path}\" failed: {error}"
+    },
+    "probe_response_too_large": {
+      "message": "Binary response exceeds the {max_bytes}-byte limit."
+    },
+    "command_failed": {
+      "message": "Sending Tractive command \"{command}\" failed: {error}"
     },
     "credentials_required": {
       "message": "Tractive credentials are required."

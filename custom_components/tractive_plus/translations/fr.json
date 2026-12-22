@@ -38,6 +38,26 @@
       "reconfigure_successful": "Configuration mise à jour."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Tractive Plus",
+        "description": "Configure les intervalles d'interrogation et les fonctionnalités optionnelles.",
+        "data": {
+          "scan_interval": "Intervalle de rafraîchissement (secondes)",
+          "slow_multiplier": "Multiplicateur de rafraîchissement lent",
+          "enable_health": "Activer le suivi santé et bien-être (APS)",
+          "enable_standalone_entities": "Activer les entités autonomes (tracker GPS et batterie %)"
+        },
+        "data_description": {
+          "scan_interval": "Fréquence d'interrogation des endpoints rapides (60 à 600 secondes).",
+          "slow_multiplier": "Nombre de cycles rapides entre deux rafraîchissements lents (détails du traceur, abonnement, zones).",
+          "enable_health": "Interroge l'API APS Tractive pour le sommeil, l'activité, les rythmes au repos, les aboiements et le grattage.",
+          "enable_standalone_entities": "Ajoute un device_tracker GPS et un capteur de batterie (%) pour utiliser Tractive Plus sans l'intégration Tractive officielle."
+        }
+      }
+    }
+  },
   "entity": {
     "sensor": {
       "altitude": {
@@ -174,6 +194,9 @@
       "subscription_end": {
         "name": "Fin d'abonnement"
       },
+      "subscription_days_remaining": {
+        "name": "Jours restants d'abonnement"
+      },
       "subscription_plan": {
         "name": "Formule d'abonnement",
         "state": {
@@ -193,6 +216,9 @@
           "five_years": "Tous les 5 ans",
           "quarterly": "Trimestrielle"
         }
+      },
+      "battery_level": {
+        "name": "Batterie"
       },
       "resting_heart_rate_status": {
         "name": "Fréquence cardiaque au repos",
@@ -240,7 +266,7 @@
       "scratch_status": {
         "name": "Grattage",
         "state": {
-          "normal": "Normales",
+          "normal": "Normal",
           "low": "Bas",
           "high": "Élevé",
           "elevated": "Élevé",
@@ -248,10 +274,10 @@
           "very_low": "Très bas",
           "insufficient_data": "Données insuffisantes",
           "no_data": "Pas de données",
-          "infrequent": "Rares",
-          "occasional": "Occasionnelles",
-          "frequent": "Fréquentes",
-          "very_frequent": "Très fréquentes"
+          "infrequent": "Rare",
+          "occasional": "Occasionnel",
+          "frequent": "Fréquent",
+          "very_frequent": "Très fréquent"
         }
       },
       "health_alerts": {
@@ -260,8 +286,23 @@
       "activity_goal_progress": {
         "name": "Progression de l'objectif d'activité"
       },
+      "activity_active_minutes": {
+        "name": "Temps d'activité"
+      },
+      "activity_goal_minutes": {
+        "name": "Objectif quotidien d'activité"
+      },
       "sleep_total": {
         "name": "Sommeil total"
+      },
+      "sleep_day": {
+        "name": "Sommeil de jour"
+      },
+      "sleep_night": {
+        "name": "Sommeil de nuit"
+      },
+      "sleep_disturbances": {
+        "name": "Perturbations du sommeil"
       },
       "activity_current_hour": {
         "name": "Activité de l'heure en cours"
@@ -280,6 +321,9 @@
       "in_power_saving_zone": {
         "name": "Dans une zone d'économie d'énergie"
       },
+      "battery_save_mode": {
+        "name": "Mode économie de batterie"
+      },
       "insurance_active": {
         "name": "Assurance active"
       },
@@ -291,6 +335,36 @@
       },
       "geofence": {
         "name": "Zone {name}"
+      }
+    },
+    "switch": {
+      "live_tracking": {
+        "name": "Suivi en direct"
+      },
+      "led_control": {
+        "name": "LED"
+      },
+      "buzzer_control": {
+        "name": "Buzzer"
+      }
+    },
+    "event": {
+      "geofence_event": {
+        "name": "Événement de clôture",
+        "state": {
+          "entered": "Entrée",
+          "exited": "Sortie"
+        }
+      }
+    },
+    "image": {
+      "pet_photo": {
+        "name": "Photo de l'animal"
+      }
+    },
+    "device_tracker": {
+      "tracker": {
+        "name": "Traceur"
       }
     }
   },
@@ -320,6 +394,12 @@
     },
     "probe_failed": {
       "message": "Appel à l'endpoint Tractive « {path} » impossible : {error}"
+    },
+    "probe_response_too_large": {
+      "message": "La réponse binaire dépasse la limite de {max_bytes} octets."
+    },
+    "command_failed": {
+      "message": "Envoi de la commande Tractive « {command} » impossible : {error}"
     },
     "credentials_required": {
       "message": "Les identifiants Tractive sont nécessaires."

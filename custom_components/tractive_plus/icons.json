@@ -90,8 +90,23 @@
       "activity_goal_progress": {
         "default": "mdi:target"
       },
+      "activity_active_minutes": {
+        "default": "mdi:run"
+      },
+      "activity_goal_minutes": {
+        "default": "mdi:flag-checkered"
+      },
       "sleep_total": {
         "default": "mdi:sleep"
+      },
+      "sleep_day": {
+        "default": "mdi:weather-sunny"
+      },
+      "sleep_night": {
+        "default": "mdi:weather-night"
+      },
+      "sleep_disturbances": {
+        "default": "mdi:sleep-off"
       },
       "activity_current_hour": {
         "default": "mdi:chart-timeline-variant"
@@ -101,6 +116,9 @@
       },
       "daily_points_goal": {
         "default": "mdi:trophy-outline"
+      },
+      "subscription_days_remaining": {
+        "default": "mdi:calendar-clock"
       },
       "temperature_state": {
         "default": "mdi:thermometer",
@@ -116,6 +134,12 @@
       "in_power_saving_zone": {
         "default": "mdi:home-map-marker"
       },
+      "battery_save_mode": {
+        "default": "mdi:battery-clock-outline",
+        "state": {
+          "on": "mdi:leaf"
+        }
+      },
       "insurance_active": {
         "default": "mdi:shield-check"
       },
@@ -124,6 +148,48 @@
       },
       "separation_phase": {
         "default": "mdi:account-arrow-right"
+      },
+      "geofence": {
+        "default": "mdi:map-marker-radius"
+      }
+    },
+    "switch": {
+      "live_tracking": {
+        "default": "mdi:crosshairs-gps",
+        "state": {
+          "off": "mdi:crosshairs"
+        }
+      },
+      "led_control": {
+        "default": "mdi:led-off",
+        "state": {
+          "on": "mdi:led-on"
+        }
+      },
+      "buzzer_control": {
+        "default": "mdi:volume-off",
+        "state": {
+          "on": "mdi:volume-high"
+        }
+      }
+    },
+    "event": {
+      "geofence_event": {
+        "default": "mdi:map-marker-alert",
+        "state": {
+          "entered": "mdi:map-marker-check",
+          "exited": "mdi:map-marker-off"
+        }
+      }
+    },
+    "image": {
+      "pet_photo": {
+        "default": "mdi:paw"
+      }
+    },
+    "device_tracker": {
+      "tracker": {
+        "default": "mdi:paw"
       }
     }
   }

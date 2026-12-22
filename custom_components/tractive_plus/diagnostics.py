@@ -13,19 +13,41 @@ from . import TractivePlusConfigEntry
 TO_REDACT = {
     CONF_EMAIL,
     CONF_PASSWORD,
+    "email",
+    "password",
     "access_token",
     "user_id",
     "unique_id",
     "title",
-    # Positions et zones : revelent le domicile.
+    # Positions, Wi-Fi et zones : revelent le domicile.
     "latlong",
     "latitude",
     "longitude",
+    "lat",
+    "lng",
+    "center",
+    "vertices",
     "coords",
     "coordinates",
     "address",
+    "street",
+    "city",
+    "zip",
+    "country",
     "pos_uncertainty",
-    # Donnees du compte et de l'animal.
+    "ssid",
+    "wifi_ssid",
+    "bssid",
+    "mac",
+    "mac_address",
+    "wifi_mac",
+    "bluetooth_mac",
+    # Identifiants materiels.
+    "imei",
+    "iccid",
+    "serial_number",
+    "hw_id",
+    # Donnees du compte, facturation et animal.
     "name",
     "pet_name",
     "first_name",
@@ -37,6 +59,10 @@ TO_REDACT = {
     "birthday",
     "owner_id",
     "payment_method",
+    "billing_email",
+    "invoice_address",
+    "transaction_id",
+    "customer_id",
 }
 
 

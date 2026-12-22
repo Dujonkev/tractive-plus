@@ -16,10 +16,17 @@ from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from .api import TractivePlusError
-from .const import DOMAIN
+from .const import DOMAIN, MAX_PROBE_BINARY_BYTES
 from .coordinator import TractivePlusCoordinator
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.DEVICE_TRACKER,
+    Platform.EVENT,
+    Platform.IMAGE,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -43,17 +50,16 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         entries = [
             e
             for e in hass.config_entries.async_entries(DOMAIN)
-            if e.state is ConfigEntryState.LOADED
-            and (entry_id is None or e.entry_id == entry_id)
+            if e.state is ConfigEntryState.LOADED and (entry_id is None or e.entry_id == entry_id)
         ]
         if not entries:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN, translation_key="no_loaded_entry"
-            )
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="no_loaded_entry")
         coordinator: TractivePlusCoordinator = entries[0].runtime_data
         path = call.data["path"]
         try:
-            result = await coordinator.request(path, aps=call.data["aps"])
+            result = await coordinator.request(
+                path, aps=call.data["aps"], max_bytes=MAX_PROBE_BINARY_BYTES
+            )
         except TractivePlusError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
@@ -61,6 +67,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 translation_placeholders={"path": path, "error": str(err)},
             ) from err
         if isinstance(result, bytes):
+            if len(result) > MAX_PROBE_BINARY_BYTES:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="probe_response_too_large",
+                    translation_placeholders={"max_bytes": str(MAX_PROBE_BINARY_BYTES)},
+                )
             # Réponse binaire (photo…) : encodée pour rester sérialisable.
             return {
                 "result_base64": base64.b64encode(result).decode(),
@@ -79,9 +91,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(
-    hass: HomeAssistant, entry: TractivePlusConfigEntry
-) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: TractivePlusConfigEntry) -> bool:
     """Configure Tractive Plus."""
     if CONF_EMAIL not in entry.data or CONF_PASSWORD not in entry.data:
         # Entree creee par une version < 0.3.0 (sans identifiants) :
@@ -95,7 +105,13 @@ async def async_setup_entry(
     entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
+
+
+async def _async_reload_entry(hass: HomeAssistant, entry: TractivePlusConfigEntry) -> None:
+    """Recharge l'entree lors d'une modification des options."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_remove_config_entry_device(
@@ -109,8 +125,6 @@ async def async_remove_config_entry_device(
     )
 
 
-async def async_unload_entry(
-    hass: HomeAssistant, entry: TractivePlusConfigEntry
-) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: TractivePlusConfigEntry) -> bool:
     """Decharge Tractive Plus."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

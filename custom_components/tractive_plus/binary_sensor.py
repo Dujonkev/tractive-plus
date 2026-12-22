@@ -13,13 +13,31 @@ from homeassistant.components.binary_sensor import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import TractivePlusConfigEntry
+from .const import DOMAIN
 from .coordinator import TractivePlusCoordinator
 from .entity import TractivePlusEntity, async_add_new_objects
 
 PARALLEL_UPDATES = 0
+
+
+def _as_bool(value: Any) -> bool | None:
+    """Normalise un booleen ou une chaine on/off en bool."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        low = value.strip().lower()
+        if low in ("on", "true", "1"):
+            return True
+        if low in ("off", "false", "0"):
+            return False
+        return None
+    return bool(value)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -34,6 +52,12 @@ TRACKER_BINARY: tuple[TPBinaryDescription, ...] = (
         key="in_power_saving_zone",
         translation_key="in_power_saving_zone",
         value_fn=lambda d: bool(d["pos"].get("power_saving_zone_id")),
+    ),
+    TPBinaryDescription(
+        key="battery_save_mode",
+        translation_key="battery_save_mode",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: _as_bool(d["details"].get("battery_save_mode")),
     ),
     TPBinaryDescription(
         key="insurance_active",
@@ -53,9 +77,9 @@ PET_BINARY: tuple[TPBinaryDescription, ...] = (
     TPBinaryDescription(
         key="separation_phase",
         translation_key="separation_phase",
-        value_fn=lambda d: (
-            (d.get("overview") or {}).get("separationPhaseStatus") or {}
-        ).get("isPhaseOngoing"),
+        value_fn=lambda d: ((d.get("overview") or {}).get("separationPhaseStatus") or {}).get(
+            "isPhaseOngoing"
+        ),
     ),
 )
 
@@ -70,21 +94,20 @@ async def async_setup_entry(
 
     def _build(kind: str, obj_id: str) -> list[BinarySensorEntity]:
         descriptions = TRACKER_BINARY if kind == "trackers" else PET_BINARY
-        return [
-            TractivePlusBinarySensor(coordinator, kind, obj_id, desc)
-            for desc in descriptions
-        ]
+        return [TractivePlusBinarySensor(coordinator, kind, obj_id, desc) for desc in descriptions]
 
     async_add_new_objects(entry, coordinator, async_add_entities, _build)
 
     known_geofences: set[tuple[str, str]] = set()
 
     @callback
-    def _add_new_geofences() -> None:
-        """Cree les entites des clotures, y compris celles ajoutees plus tard."""
+    def _sync_geofences() -> None:
+        """Cree les nouvelles clotures et retire celles supprimees du registre."""
         new_entities: list[BinarySensorEntity] = []
+        ent_reg = er.async_get(hass)
         for tracker_id, tdata in (coordinator.data or {}).get("trackers", {}).items():
-            for gid, gdata in (tdata.get("geofences") or {}).items():
+            current_gfs = tdata.get("geofences") or {}
+            for gid, gdata in current_gfs.items():
                 key = (tracker_id, gid)
                 if key in known_geofences:
                     continue
@@ -92,11 +115,25 @@ async def async_setup_entry(
                 new_entities.append(
                     TractiveGeofenceBinarySensor(coordinator, tracker_id, gid, gdata)
                 )
+
+            if tdata.get("geofences_valid"):
+                prefix = f"{tracker_id}_plus_geofence_"
+                for reg_entry in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+                    if (
+                        reg_entry.domain == "binary_sensor"
+                        and reg_entry.platform == DOMAIN
+                        and reg_entry.unique_id.startswith(prefix)
+                    ):
+                        gid = reg_entry.unique_id.removeprefix(prefix)
+                        if gid not in current_gfs:
+                            ent_reg.async_remove(reg_entry.entity_id)
+                            known_geofences.discard((tracker_id, gid))
+
         if new_entities:
             async_add_entities(new_entities)
 
-    _add_new_geofences()
-    entry.async_on_unload(coordinator.async_add_listener(_add_new_geofences))
+    _sync_geofences()
+    entry.async_on_unload(coordinator.async_add_listener(_sync_geofences))
 
 
 class TractivePlusBinarySensor(TractivePlusEntity, BinarySensorEntity):
@@ -148,6 +185,19 @@ class TractiveGeofenceBinarySensor(TractivePlusEntity, BinarySensorEntity):
         self._attr_translation_placeholders = {"name": name}
         self._attr_unique_id = f"{tracker_id}_plus_geofence_{geofence_id}"
 
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Met a jour le nom affiche si la cloture a ete renommee dans Tractive."""
+        gf = self._geofence
+        if gf:
+            name = (gf.get("name") or self._geofence_id).strip()
+            if name != self._attr_translation_placeholders.get("name"):
+                self._attr_translation_placeholders = {"name": name}
+                # Home Assistant met le nom traduit en cache : on l'oublie pour
+                # que le nouveau nom de la clôture s'affiche.
+                self.__dict__.pop("name", None)
+        super()._handle_coordinator_update()
+
     @property
     def _geofence(self) -> dict[str, Any]:
         return self.coordinator.geofences(self._tracker_id).get(self._geofence_id, {})
@@ -169,6 +219,7 @@ class TractiveGeofenceBinarySensor(TractivePlusEntity, BinarySensorEntity):
         """Details de la cloture."""
         gf = self._geofence
         return {
+            "name": (gf.get("name") or self._geofence_id).strip() if gf else None,
             "active": gf.get("active"),
             "fence_type": gf.get("fence_type"),
             "trigger": gf.get("trigger"),

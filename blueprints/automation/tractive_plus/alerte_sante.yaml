@@ -12,7 +12,6 @@ blueprint:
   input:
     pet_name:
       name: Nom de l'animal
-      default: Django
       selector:
         text:
     watched:
