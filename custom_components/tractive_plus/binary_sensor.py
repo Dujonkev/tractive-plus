@@ -193,6 +193,9 @@ class TractiveGeofenceBinarySensor(TractivePlusEntity, BinarySensorEntity):
             name = (gf.get("name") or self._geofence_id).strip()
             if name != self._attr_translation_placeholders.get("name"):
                 self._attr_translation_placeholders = {"name": name}
+                # Home Assistant met le nom traduit en cache : on l'oublie pour
+                # que le nouveau nom de la clôture s'affiche.
+                self.__dict__.pop("name", None)
         super()._handle_coordinator_update()
 
     @property
