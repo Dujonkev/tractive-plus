@@ -101,8 +101,9 @@ async def test_new_pet_and_removed_tracker(
 
     # L'ancien appareil peut etre supprime, pas le nouveau.
     device_registry = dr.async_get(hass)
-    old = device_registry.async_get_device({(DOMAIN, TRACKER_ID)})
-    new = device_registry.async_get_device({(DOMAIN, "TRK2")})
+    devices = dr.async_entries_for_config_entry(device_registry, config_entry.entry_id)
+    old = next(d for d in devices if (DOMAIN, TRACKER_ID) in d.identifiers)
+    new = next(d for d in devices if (DOMAIN, "TRK2") in d.identifiers)
     assert await async_remove_config_entry_device(hass, config_entry, old)
     assert not await async_remove_config_entry_device(hass, config_entry, new)
 
