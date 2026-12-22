@@ -1,6 +1,7 @@
 {
   "domain": "tractive_plus",
   "name": "Tractive Plus",
+  "after_dependencies": ["frontend", "http"],
   "codeowners": [
     "@Dujonkev"
   ],
@@ -13,5 +14,5 @@
     "custom_components.tractive_plus"
   ],
   "requirements": [],
-  "version": "0.7.0"
+  "version": "0.8.0"
 }

@@ -128,6 +128,9 @@
           "too_hot": "mdi:thermometer-alert",
           "hot": "mdi:thermometer-high"
         }
+      },
+      "home_distance": {
+        "default": "mdi:home-map-marker"
       }
     },
     "binary_sensor": {

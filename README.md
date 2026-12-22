@@ -60,6 +60,7 @@ Chaque traceur apparaît comme un appareil **Tractive Plus** portant le nom de l
 | 💳 **Abonnement** (5 capteurs) | Statut, date de fin, jours restants, formule, périodicité |
 | ❤️ **Santé et activité de l'animal** (16 capteurs) | Rythme cardiaque et respiratoire au repos, aboiements, grattage, alertes santé, progression d'objectif, minutes actives, objectif quotidien d'activité, sommeil total / jour / nuit, perturbations du sommeil, activité de l'heure, dernière synchronisation, objectifs de distance et de points |
 | ✅ **Capteurs binaires** (5) | Dans une zone d'économie d'énergie, mode économie de batterie, assurance active, abonnement reconductible, phase de séparation |
+| 🏠 **Distance de la maison** | Distance à vol d'oiseau en mètres, avec `bearing` (degrés) et `direction` (`n`, `ne`, `e`…) en attributs |
 | 🎛️ **Commandes** (3 interrupteurs) | Suivi en direct (`live_tracking`), LED (`led_control`), Buzzer (`buzzer_control`) |
 | 🖼️ **Photo de l'animal** (1 entité image) | Photo de profil de l'animal (mise en cache automatiquement) |
 | 🗺️ **Clôtures virtuelles** | Un capteur de présence par clôture (« Zone Jardin »…), renommé et nettoyé automatiquement, plus une entité **événement** (`entered` / `exited`) par traceur |
@@ -82,6 +83,20 @@ L'intégration demande l'e-mail et le mot de passe Tractive. Les données sont r
 
 > [!NOTE]
 > Mise à jour depuis une version antérieure à 0.3.0 : Home Assistant demande une réauthentification. Saisis tes identifiants : entités et historique sont conservés.
+
+## 🃏 Carte dédiée (`custom:tractive-plus-card`)
+
+<p align="center"><img src="docs/carte.png" alt="Carte Tractive Plus, thèmes clair et sombre" width="720"></p>
+
+Photo, distance et direction depuis la maison, activité heure par heure, sommeil, santé, et boutons **suivi en direct**, **lumière** et **son**.
+
+La carte est fournie et chargée automatiquement par l'intégration. Tableau de bord → **Modifier** → **+ Ajouter une carte** → cherche « Tractive Plus », ou en YAML :
+
+```yaml
+type: custom:tractive-plus-card
+```
+
+Elle retrouve les entités toute seule. Avec plusieurs appareils, choisis le bon dans l'éditeur de la carte.
 
 ## 🎨 Carte prête à l'emploi
 

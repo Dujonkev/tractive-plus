@@ -529,3 +529,18 @@ async def test_disable_health_option_skips_aps(
     await _setup(hass, entry)
     assert entry.state is ConfigEntryState.LOADED
     assert _state(hass, f"{PET_ID}_plus_sleep_total").state == "unknown"
+
+
+async def test_home_distance(
+    hass: HomeAssistant, mock_api: dict[str, Any], config_entry: MockConfigEntry
+) -> None:
+    """Distance et direction depuis la position de Home Assistant."""
+    await _setup(hass, config_entry)
+    latitude, longitude = config_entry.runtime_data.data["trackers"][TRACKER_ID]["pos"]["latlong"]
+    # Maison placee 0,01 degre (environ 1,1 km) au sud de l'animal.
+    hass.config.latitude, hass.config.longitude = latitude - 0.01, longitude
+    config_entry.runtime_data.async_update_listeners()
+    await hass.async_block_till_done()
+    state = _state(hass, f"{TRACKER_ID}_plus_home_distance")
+    assert 1080 < float(state.state) < 1140
+    assert state.attributes["direction"] == "n"
