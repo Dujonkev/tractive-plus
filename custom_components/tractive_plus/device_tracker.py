@@ -87,17 +87,16 @@ class TractivePlusDeviceTracker(TractivePlusEntity, TrackerEntity):
         return int(round(acc)) if isinstance(acc, (int, float)) else 0
 
     @property
-    def battery_level(self) -> int | None:
-        """Niveau de batterie en pourcentage."""
-        hw = self._obj.get("hw") or {}
-        level = hw.get("battery_level")
-        return int(level) if isinstance(level, (int, float)) else None
-
-    @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Attributs de position complementaires."""
+        """Attributs de position complementaires.
+
+        La batterie reste un attribut : Home Assistant retire la propriete
+        `battery_level` des device_tracker en 2027.7.
+        """
         pos = self._obj.get("pos") or {}
+        level = (self._obj.get("hw") or {}).get("battery_level")
         return {
+            "battery_level": int(level) if isinstance(level, (int, float)) else None,
             "altitude": pos.get("altitude"),
             "speed": pos.get("speed"),
             "course": pos.get("course"),

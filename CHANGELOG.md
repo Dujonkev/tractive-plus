@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.8.1
+
+- **Home Assistant 2027** : le traceur GPS ne dépend plus d'une propriété que Home Assistant retire en 2027.7. L'attribut `battery_level` reste disponible.
+- Les erreurs de délai dépassé ont maintenant un message lisible dans les journaux.
+- **Reconfigurer** : l'intégration ne se recharge plus deux fois de suite après la modification.
+
 ## 0.8.0
 
 - **Carte Lovelace dédiée `custom:tractive-plus-card`**, chargée automatiquement : photo, distance de la maison, activité heure par heure, sommeil, santé, et boutons suivi en direct, lumière et son.

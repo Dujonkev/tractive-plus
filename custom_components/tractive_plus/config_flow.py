@@ -68,6 +68,28 @@ class TractivePlusConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
+    @callback
+    def _async_save_and_abort(
+        self,
+        entry: ConfigEntry,
+        reason: str = "reconfigure_successful",
+        *,
+        data_updates: Mapping[str, Any] | None = None,
+        **changes: Any,
+    ) -> ConfigFlowResult:
+        """Enregistre les réglages, recharge une seule fois et termine.
+
+        L'écouteur de mise à jour recharge déjà l'intégration : on ne le fait nous-mêmes
+        que s'il n'est pas là (entrée en erreur) ou si rien n'a changé.
+        """
+        if data_updates is not None:
+            changes["data"] = {**entry.data, **data_updates}
+        listening = bool(entry.update_listeners)
+        changed = self.hass.config_entries.async_update_entry(entry, **changes)
+        if not (changed and listening):
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+        return self.async_abort(reason=reason)
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> TractivePlusOptionsFlow:
@@ -128,8 +150,9 @@ class TractivePlusConfigFlow(ConfigFlow, domain=DOMAIN):
                 # Les entrees creees avant la 0.3.0 ont DOMAIN comme unique_id.
                 if entry.unique_id not in (None, DOMAIN, user_id):
                     return self.async_abort(reason="unique_id_mismatch")
-                return self.async_update_reload_and_abort(
+                return self._async_save_and_abort(
                     entry,
+                    "reauth_successful",
                     unique_id=user_id,
                     title=email,
                     data={CONF_EMAIL: email, CONF_PASSWORD: password},
@@ -154,7 +177,7 @@ class TractivePlusConfigFlow(ConfigFlow, domain=DOMAIN):
             if user_id:
                 if entry.unique_id not in (None, DOMAIN, user_id):
                     return self.async_abort(reason="unique_id_mismatch")
-                return self.async_update_reload_and_abort(
+                return self._async_save_and_abort(
                     entry,
                     unique_id=user_id,
                     title=email,
