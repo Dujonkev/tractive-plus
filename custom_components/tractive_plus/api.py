@@ -86,7 +86,9 @@ class TractivePlusApi:
             except TractivePlusError:
                 raise
             except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-                raise TractivePlusError(f"Authentification impossible : {err}") from err
+                raise TractivePlusError(
+                    f"Authentification impossible : {str(err) or type(err).__name__}"
+                ) from err
             if (
                 not isinstance(creds, dict)
                 or not isinstance(creds.get("access_token"), str)
@@ -213,7 +215,9 @@ class TractivePlusApi:
             except TractivePlusError:
                 raise
             except (aiohttp.ClientError, TimeoutError, ValueError) as err:
-                raise TractivePlusError(f"Requête {uri} impossible : {err}") from err
+                raise TractivePlusError(
+                    f"Requête {uri} impossible : {str(err) or type(err).__name__}"
+                ) from err
 
             if unauthorized:
                 # Jeton expire cote serveur : on en redemande une seule fois.
