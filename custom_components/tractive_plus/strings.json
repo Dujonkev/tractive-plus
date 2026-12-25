@@ -230,7 +230,8 @@
           "very_high": "Very high",
           "very_low": "Very low",
           "insufficient_data": "Not enough data",
-          "no_data": "No data"
+          "no_data": "No data",
+          "not_synced_yet": "Not synced yet"
         }
       },
       "resting_respiratory_rate_status": {
@@ -243,7 +244,8 @@
           "very_high": "Very high",
           "very_low": "Very low",
           "insufficient_data": "Not enough data",
-          "no_data": "No data"
+          "no_data": "No data",
+          "not_synced_yet": "Not synced yet"
         }
       },
       "bark_status": {
@@ -257,6 +259,7 @@
           "very_low": "Very low",
           "insufficient_data": "Not enough data",
           "no_data": "No data",
+          "not_synced_yet": "Not synced yet",
           "infrequent": "Infrequent",
           "occasional": "Occasional",
           "frequent": "Frequent",
@@ -274,6 +277,7 @@
           "very_low": "Very low",
           "insufficient_data": "Not enough data",
           "no_data": "No data",
+          "not_synced_yet": "Not synced yet",
           "infrequent": "Infrequent",
           "occasional": "Occasional",
           "frequent": "Frequent",
