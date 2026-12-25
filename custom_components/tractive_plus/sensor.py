@@ -191,6 +191,7 @@ ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
         "very_low",
         "insufficient_data",
         "no_data",
+        "not_synced_yet",
     ),
     "resting_respiratory_rate_status": (
         "normal",
@@ -201,6 +202,7 @@ ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
         "very_low",
         "insufficient_data",
         "no_data",
+        "not_synced_yet",
     ),
     "bark_status": (
         "normal",
@@ -211,6 +213,7 @@ ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
         "very_low",
         "insufficient_data",
         "no_data",
+        "not_synced_yet",
         "infrequent",
         "occasional",
         "frequent",
@@ -225,6 +228,7 @@ ENUM_OPTIONS: dict[str, tuple[str, ...]] = {
         "very_low",
         "insufficient_data",
         "no_data",
+        "not_synced_yet",
         "infrequent",
         "occasional",
         "frequent",

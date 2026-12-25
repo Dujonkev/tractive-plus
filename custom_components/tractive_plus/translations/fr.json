@@ -230,7 +230,8 @@
           "very_high": "Très élevé",
           "very_low": "Très bas",
           "insufficient_data": "Données insuffisantes",
-          "no_data": "Pas de données"
+          "no_data": "Pas de données",
+          "not_synced_yet": "Pas encore synchronisé"
         }
       },
       "resting_respiratory_rate_status": {
@@ -243,7 +244,8 @@
           "very_high": "Très élevé",
           "very_low": "Très bas",
           "insufficient_data": "Données insuffisantes",
-          "no_data": "Pas de données"
+          "no_data": "Pas de données",
+          "not_synced_yet": "Pas encore synchronisé"
         }
       },
       "bark_status": {
@@ -257,6 +259,7 @@
           "very_low": "Très bas",
           "insufficient_data": "Données insuffisantes",
           "no_data": "Pas de données",
+          "not_synced_yet": "Pas encore synchronisé",
           "infrequent": "Rares",
           "occasional": "Occasionnels",
           "frequent": "Fréquents",
@@ -274,6 +277,7 @@
           "very_low": "Très bas",
           "insufficient_data": "Données insuffisantes",
           "no_data": "Pas de données",
+          "not_synced_yet": "Pas encore synchronisé",
           "infrequent": "Rare",
           "occasional": "Occasionnel",
           "frequent": "Fréquent",

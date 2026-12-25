@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.8.2
+
+- **Correction** : tant que le collier n'a pas envoyé ses données de santé, les capteurs et la carte affichent « Pas encore synchronisé » au lieu de `not_synced_yet`.
+
 ## 0.8.1
 
 - **Home Assistant 2027** : le traceur GPS ne dépend plus d'une propriété que Home Assistant retire en 2027.7. L'attribut `battery_level` reste disponible.
