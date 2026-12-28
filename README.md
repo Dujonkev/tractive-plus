@@ -13,6 +13,8 @@
   <img src="https://img.shields.io/badge/Home%20Assistant-2025.2%2B-blue.svg" alt="Home Assistant 2025.2+">
   <a href="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml"><img src="https://github.com/Dujonkev/tractive-plus/actions/workflows/validate.yaml/badge.svg" alt="Validation"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/Dujonkev/tractive-plus" alt="Licence MIT"></a>
+  <a href="https://forum.hacf.fr/t/83210"><img src="https://img.shields.io/badge/forum-HACF-18BCF2" alt="Sujet sur le forum HACF"></a>
+  <a href="https://buymeacoffee.com/mrdjango"><img src="https://img.shields.io/badge/M'offrir%20un%20caf%C3%A9-FF813F?logo=buymeacoffee&logoColor=white" alt="M'offrir un café"></a>
 </p>
 
 L'intégration officielle **Tractive** n'expose qu'une petite partie des données de l'API : position, batterie et quelques compteurs d'activité. **Tractive Plus** la complète avec sa propre session (les deux fonctionnent côte à côte — ou en mode autonome via les options) et publie **41 capteurs**, **5 capteurs binaires**, **3 interrupteurs de commande** (suivi en direct, LED, buzzer), la **photo de profil** de l'animal, les **événements de clôture virtuelle** et un capteur par clôture, en français et en anglais.
